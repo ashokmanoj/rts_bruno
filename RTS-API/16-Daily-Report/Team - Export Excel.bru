@@ -5,20 +5,36 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/daily-reports/export?from=2026-11-01&to=2026-11-23
+  url: {{baseUrl}}/daily-reports/export?from={{exportFrom}}&to={{today}}
   body: none
   auth: bearer
 }
 
 params:query {
-  from: 2026-11-01
-  to: 2026-11-23
+  from: {{exportFrom}}
+  to: {{today}}
   ~dept: Software
   ~empId: GC-1001
 }
 
 auth:bearer {
   token: {{token}}
+}
+
+script:pre-request {
+  // Last 30 days, but never before the start date (set by Get Access)
+  const now = Date.now() + 330 * 60000;
+  const start = bru.getVar("reportStartDate") || "2026-11-27";
+  const from = new Date(now - 30 * 86400000).toISOString().slice(0, 10);
+  bru.setVar("today", new Date(now).toISOString().slice(0, 10));
+  bru.setVar("exportFrom", from < start ? start : from);
+}
+
+tests {
+  test("an Excel file is returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["content-type"]).to.contain("spreadsheetml");
+  });
 }
 
 docs {
@@ -32,7 +48,7 @@ docs {
   ## Query
   | Param | Notes |
   |---|---|
-  | `from`, `to` | `YYYY-MM-DD`, default last 30 days |
+  | `from`, `to` | `YYYY-MM-DD`, default last 30 days. A `from` before the start date (27 Nov 2026) is moved up to it; a `to` before it → `400` |
   | `dept` | Optional department filter |
   | `empId` | Optional single employee |
 

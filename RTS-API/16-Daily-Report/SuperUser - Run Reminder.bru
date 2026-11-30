@@ -22,7 +22,7 @@ body:json {
 
 script:post-response {
   if (res.status === 200) {
-    console.log(`✅ ${res.body.count} user(s) would get / got the reminder`);
+    console.log(`✅ ${res.body.count} user(s) ${res.body.sent ? "got" : "would get"} the reminder${res.body.notificationsEnabled ? "" : " — notifications are OFF, nothing was sent"}`);
     (res.body.rows || []).slice(0, 20).forEach(r => console.log("  ", JSON.stringify(r)));
   } else if (res.status === 403) {
     console.log("❌ SuperUser only");
@@ -31,19 +31,30 @@ script:post-response {
   }
 }
 
+tests {
+  test("nothing is sent while notifications are off", function () {
+    expect(res.status).to.equal(200);
+    if (!res.body.notificationsEnabled) expect(res.body.sent).to.equal(false);
+  });
+}
+
 docs {
   # SuperUser - Run Reminder
 
   Runs the evening "submit your daily report" reminder job by hand.
 
   - `"dryRun": true` (default) — only lists who **would** be reminded, sends nothing.
-  - `"dryRun": false` — actually sends the push notifications.
+  - `"dryRun": false` — actually sends the push notifications, **only if Day Report
+    notifications are turned on** (`DAILY_REPORT_NOTIFICATIONS=true`).
 
-  Reminded: active users who have used daily reports recently and have not yet
-  submitted today's report.
+  **Day Report notifications are currently OFF** by default: while they are off, this request
+  is always a preview (`sent: false`) — nothing is sent, even with `"dryRun": false`.
+
+  Reminded: active users who have used daily reports since the start date (27 Nov 2026) and
+  have not yet submitted today's report.
 
   Requires: SuperUser (403 otherwise).
 
   ## Response
-  `{ "count": 12, "rows": [ ... ] }`
+  `{ "count": 12, "rows": [ ... ], "sent": false, "notificationsEnabled": false }`
 }

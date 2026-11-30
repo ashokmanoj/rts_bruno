@@ -1,0 +1,48 @@
+meta {
+  name: Team - Export Before Start (400)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/daily-reports/export?from=2026-11-01&to={{beforeStart}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  from: 2026-11-01
+  to: {{beforeStart}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  // A range that ends the day before the start date (set by Get Access)
+  const start = bru.getVar("reportStartDate") || "2026-11-27";
+  const d = new Date(`${start}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  bru.setVar("beforeStart", d.toISOString().slice(0, 10));
+}
+
+script:post-response {
+  console.log(res.status === 400 ? "✅ Rejected as expected:" : "❌ Unexpected:", res.status, res.body.error);
+}
+
+tests {
+  test("an export entirely before the start date is refused", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.match(/Day reports start from/);
+  });
+}
+
+docs {
+  # Team - Export Before Start (400)
+
+  Negative check: an **Excel export** whose range ends before the start date (27 Nov 2026) is
+  refused. A range that only starts earlier is exported from the start date onwards.
+
+  Log in as an **HOD**, **SuperUser** or **Admin**, and run **Get Access** first.
+}

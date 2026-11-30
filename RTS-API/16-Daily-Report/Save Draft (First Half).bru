@@ -59,7 +59,7 @@ docs {
   | `entries[].description` | string | Optional details, max 3000 chars |
   | `entries[].id` | number | Send the existing id when editing a task (keeps its original "logged at" time) |
   | `blockers` | string | Optional, max 2000 chars |
-  | `rating` | 0–10 \| null | **Today's Effectiveness** self-rating (0 = very low, 10 = excellent; `0` is a valid rating, `null` = not rated). **Optional** — also when submitting |
+  | `rating` | 0–10 \| null | **Today's Effectiveness** self-rating (0 = very low, 10 = excellent; `0` is a valid rating). A draft may leave it out; **mandatory to submit**. The web page starts it at `0` |
   | `action` | `"save"` \| `"submit"` | Default `"save"` |
 
   **Editing / deleting tasks:** the `entries` array replaces all tasks every time.
@@ -68,7 +68,7 @@ docs {
   the web page always shows one empty task box in each half, and it is never saved.
 
   A draft with only the First Half is fine; the report **cannot be submitted** until
-  both halves have at least one task. The Today's Effectiveness rating is optional.
+  both halves have at least one task and Today's Effectiveness is rated (0–10).
 
   ## Rules
   - Only today (IST) — until 11:59 PM. Past or future dates → `400`.

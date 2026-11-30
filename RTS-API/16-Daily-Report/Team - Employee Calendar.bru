@@ -5,14 +5,14 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/daily-reports/calendar?month=11&year=2026&empId={{summaryEmpId}}
+  url: {{baseUrl}}/daily-reports/calendar?month={{calMonth}}&year={{calYear}}&empId={{summaryEmpId}}
   body: none
   auth: bearer
 }
 
 params:query {
-  month: 11
-  year: 2026
+  month: {{calMonth}}
+  year: {{calYear}}
   empId: {{summaryEmpId}}
 }
 
@@ -20,13 +20,33 @@ auth:bearer {
   token: {{token}}
 }
 
+script:pre-request {
+  // Current month (IST) — change calMonth / calYear to look at another month
+  const now = new Date(Date.now() + 330 * 60000);
+  bru.setVar("calMonth", now.getUTCMonth() + 1);
+  bru.setVar("calYear", now.getUTCFullYear());
+}
+
 script:post-response {
   if (res.status === 200) {
     const s = res.body.stats;
-    console.log(`✅ ${res.body.month}/${res.body.year}: ${s.submitted}/${s.workingDays} days · ${s.compliance}% · avg rating ${s.avgRating ?? "-"} · streak ${s.streak} · missing ${s.missing}`);
+    const before = res.body.days.filter(d => d.beforeStart).length;
+    console.log(`✅ ${res.body.month}/${res.body.year}: ${s.submitted}/${s.workingDays} days · ${s.compliance}% · effectiveness ${s.avgRating ?? "-"} · streak ${s.streak} · missing ${s.missing}${before ? ` · ${before} day(s) before ${res.body.startDate} not tracked` : ""}`);
   } else {
     console.log("❌", res.status, res.body.error);
   }
+}
+
+tests {
+  test("days before the start date carry no report", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.startDate).to.match(/^\d{4}-\d{2}-\d{2}$/);
+    res.body.days.filter(d => d.date < res.body.startDate).forEach(d => {
+      expect(d.beforeStart).to.equal(true);
+      expect(d.reportId).to.equal(null);
+      expect(d.status).to.equal(null);
+    });
+  });
 }
 
 docs {
@@ -46,17 +66,22 @@ docs {
   | `year` | e.g. 2026 |
   | `empId` | **Required** — the employee to look at |
 
+  Days before the start date (27 Nov 2026) come back with `beforeStart: true` and no report — they are
+  not counted (not missing, not in compliance or streak). The response also includes `startDate`.
+
   ## Response
   ```json
   {
-    "month": 11, "year": 2026, "today": "2026-11-23",
+    "month": 11, "year": 2026, "today": "2026-11-30", "startDate": "2026-11-27",
     "days": [
-      { "date": "2026-11-20", "dow": 5, "nonWorking": null, "isFuture": false,
+      { "date": "2026-11-26", "dow": 4, "nonWorking": null, "isFuture": false, "beforeStart": true,
+        "status": null, "mode": null, "rating": null, "isLate": false, "reportId": null },
+      { "date": "2026-11-27", "dow": 5, "nonWorking": null, "isFuture": false, "beforeStart": false,
         "status": "Submitted", "mode": "half", "rating": 7, "isLate": false, "reportId": 40 }
     ],
     "stats": {
-      "workingDays": 16, "submitted": 15, "drafts": 0, "missing": 1, "late": 0,
-      "ratedDays": 15, "compliance": 94, "avgRating": 7.4, "streak": 6
+      "workingDays": 2, "submitted": 2, "drafts": 0, "missing": 0, "late": 0,
+      "ratedDays": 2, "compliance": 100, "avgRating": 7.5, "streak": 2
     }
   }
   ```

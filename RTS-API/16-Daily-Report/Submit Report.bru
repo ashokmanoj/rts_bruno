@@ -48,30 +48,32 @@ tests {
     const slots = res.body.report.entries.map(e => e.slot);
     expect(slots).to.include("FIRST_HALF");
     expect(slots).to.include("SECOND_HALF");
-    if (res.body.report.rating != null) expect(res.body.report.rating).to.be.within(0, 10);
+    expect(res.body.report.rating).to.be.within(0, 10);
   });
 }
 
 docs {
   # Submit Report
 
-  Saves and submits **today's** report (`"action": "submit"`). The employee's HOD gets a
-  push notification with the task count, effectiveness rating and blockers (view only — there is no
-  approve / return step). Sets `{{dailyReportId}}`. `mode` can be left out (always `"half"`).
+  Saves and submits **today's** report (`"action": "submit"`). It is shared with the employee's
+  HOD straight away (view only — there is no approve / return step). **No notification is sent** —
+  Day Report notifications are turned off (`DAILY_REPORT_NOTIFICATIONS=true` turns the HOD push back on). Sets `{{dailyReportId}}`. `mode` can be left out (always `"half"`).
 
   ## Mandatory to submit
   - At least one `FIRST_HALF` task **and** at least one `SECOND_HALF` task.
+  - `rating` — **Today's Effectiveness**, whole number **0 to 10** (0 = very low, 10 = excellent;
+    `0` is a valid rating — the web page starts at 0 and the user changes it).
   - Before **11:59 PM IST** the same day.
 
-  Optional: `blockers`, and `rating` — **Today's Effectiveness**, whole number **0 to 10**
-  (0 = very low, 10 = excellent; `0` is a valid rating, leave it out or send `null` to skip).
+  Optional: `blockers`.
 
   ## Errors (400)
   - `Reports are written as First Half and Second Half only — send mode "half" (or leave it out).`
   - `Add at least one task before submitting.`
-  - `Effectiveness rating must be a whole number from 0 to 10.` (only when a rating is sent)
+  - `Effectiveness rating must be a whole number from 0 to 10.`
   - `The First Half is mandatory — add at least one First Half task before submitting.`
   - `The Second Half is mandatory — add at least one Second Half task before submitting.`
+  - `Today's Effectiveness is mandatory — rate your day from 0 to 10 before submitting.`
   - `This day is closed. A report can only be submitted on the same day, before 11:59 PM.`
 
   To change a submitted report: **Withdraw Report**, edit, and submit again — before 11:59 PM.

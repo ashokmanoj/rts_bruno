@@ -1,0 +1,54 @@
+meta {
+  name: Submit - Missing Effectiveness (400)
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/daily-reports/me/{{today}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "entries": [
+      { "slot": "FIRST_HALF",  "title": "Code review for the login module" },
+      { "slot": "SECOND_HALF", "title": "Fixed the login timeout bug" }
+    ],
+    "blockers": "",
+    "action": "submit"
+  }
+}
+
+script:pre-request {
+  bru.setVar("today", new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10));
+}
+
+script:post-response {
+  console.log(res.status === 400 ? "✅ Rejected as expected:" : "❌ Unexpected:", res.status, res.body.error);
+}
+
+tests {
+  test("submit without Today's Effectiveness is rejected", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.match(/Today's Effectiveness is mandatory/);
+  });
+}
+
+docs {
+  # Submit - Missing Effectiveness (400)
+
+  Negative check: **Today's Effectiveness is mandatory** to submit. Both halves are filled
+  but no `rating` is sent → `400`.
+
+  The web page always starts the rating at `0` (the user moves it up), so a user of the
+  page never sees this error — it protects the API from other clients.
+
+  Run on a day whose report is still a draft (or not yet created). If today's report is
+  already submitted, use **Withdraw Report** first (otherwise `409`).
+}

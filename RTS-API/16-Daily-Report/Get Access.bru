@@ -16,10 +16,22 @@ auth:bearer {
 
 script:post-response {
   if (res.status === 200) {
-    console.log(`✅ Today (IST): ${res.body.today} | team tab: ${res.body.canViewTeam} | scope: ${res.body.scope} | employees: ${res.body.teamSize}`);
+    const b = res.body;
+    const views = [b.canWriteOwn && "My Report", b.canViewTeam && "Team Reports"].filter(Boolean).join(" + ");
+    // Feature start date — the other team requests never ask for anything earlier
+    if (b.startDate) bru.setVar("reportStartDate", b.startDate);
+    console.log(`✅ Today (IST): ${b.today} | reports start: ${b.startDate} | views: ${views} | scope: ${b.scope} | team members: ${b.teamSize}`);
   } else {
     console.log("❌", res.body.error);
   }
+}
+
+tests {
+  test("access is returned with the start date", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.startDate).to.match(/^\d{4}-\d{2}-\d{2}$/);
+    expect(res.body.startDate <= res.body.today).to.equal(true);
+  });
 }
 
 docs {
@@ -31,8 +43,10 @@ docs {
   ## Response
   ```json
   {
-    "today": "2026-11-23",
+    "today": "2026-11-30",
+    "startDate": "2026-11-27",
     "backdateLimitDays": 0,
+    "canWriteOwn": true,
     "canViewTeam": true,
     "scope": "team",
     "teamSize": 6,
@@ -41,12 +55,24 @@ docs {
   ```
 
   - `today` — current date in IST (`YYYY-MM-DD`).
+  - `startDate` — the day Day Report went live in production (default `2026-11-27`, env
+    `DAILY_REPORT_START_DATE`). Nothing earlier is shown: team day view, summary, calendar, export
+    and report-by-id all start here, and date pickers cannot go before it.
   - `backdateLimitDays` — `0` = same-day only (default). Set by env `DAILY_REPORT_BACKDATE_DAYS`.
-  - `canViewTeam` — show the **Team Reports** tab: the user is the **HOD** of at least one
-    employee, or is SuperUser / Admin.
-  - `scope` — `"team"` (employees whose HOD is this user) or `"all"` (SuperUser, Admin).
-  - `teamSize` — number of employees the user can see.
+  - `canWriteOwn` — show **My Report**: the user holds at least one role other than
+    HOD / Admin / SuperUser (Requestor, Intern, RM, …). When `false`, the `/me/*` endpoints return `403`.
+  - `canViewTeam` — show **Team Reports**: SuperUser / Admin, the **HOD** of at least one
+    team member, or a user who holds only HOD / Admin / SuperUser.
+  - `scope` — `"team"` (team members whose HOD is this user) or `"all"` (SuperUser, Admin).
+  - `teamSize` — number of team members the user can see (only users who write reports).
   - `depts` — department filter list (only filled for `scope: "all"`).
+
+  ## Views by role (all roles the user holds)
+  | Roles | Views |
+  |---|---|
+  | Requestor / Intern / RM / … only | My Report |
+  | HOD, Admin or SuperUser only | Team Reports |
+  | Both kinds (e.g. Requestor + HOD) | My Report + Team Reports |
 
   ## Who sees an employee's daily reports
   Only the employee's own **HOD**, **SuperUser** and **Admin** — view only.

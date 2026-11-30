@@ -30,7 +30,8 @@ docs {
   requests, Get My Report and Team - Employee Summary.
 
   ## Who can open it
-  - The employee's **HOD**, **SuperUser**, **Admin** — any date.
+  - The employee's **HOD**, **SuperUser**, **Admin** — any date from the start date (27 Nov 2026).
+    A report dated before it (pre-launch test data) returns `404 Report not found.`
   - The owner — **today's report only**. Their own past report returns `403`
     ("Past reports are not available. You can only see and edit today's report.").
   - Anyone else (RM, Management, another HOD, …) — `403 Access denied.`

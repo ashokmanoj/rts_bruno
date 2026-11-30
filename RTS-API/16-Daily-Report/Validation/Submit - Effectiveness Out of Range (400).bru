@@ -1,7 +1,7 @@
 meta {
   name: Submit - Effectiveness Out of Range (400)
   type: http
-  seq: 3
+  seq: 4
 }
 
 put {
@@ -40,7 +40,7 @@ tests {
 docs {
   # Submit - Effectiveness Out of Range (400)
 
-  Negative check: Today's Effectiveness (optional) must be a whole number from **0 to 10** when it is sent.
+  Negative check: Today's Effectiveness (mandatory) must be a whole number from **0 to 10** when it is sent.
   `11`, `-1` or `7.5` are rejected.
 
   Expected: `400` — `Effectiveness rating must be a whole number from 0 to 10.`

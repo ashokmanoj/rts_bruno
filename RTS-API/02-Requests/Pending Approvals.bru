@@ -119,6 +119,7 @@ docs {
   3. Load the tickets with the (new) token: `GET /requests?ids=<g.ticketIds joined by ,>`
      (one ticket → you can open `GET /requests/<id>` directly).
   
-  Web does this in the **Pending Approvals** button on the dashboard, and when the
-  reminder notification is tapped (`/?pendingApprovals=1`).
+  Web does this in the **Pending Approvals** popup, opened when the reminder notification is
+  tapped (`/?pendingApprovals=1`, any role) and by the dashboard **Pending Approvals** button
+  (shown only while the current role is RM / HOD / DeptHOD — hidden in Requestor role).
 }

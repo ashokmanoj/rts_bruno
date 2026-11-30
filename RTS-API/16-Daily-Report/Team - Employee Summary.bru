@@ -20,10 +20,13 @@ auth:bearer {
 }
 
 script:pre-request {
-  // Default range: last 30 days (IST). Change summaryFrom / to as needed (max 93 days).
+  // Default range: last 30 days (IST), but never before the start date (set by Get Access).
+  // Change summaryFrom / to as needed (max 93 days).
   const now = Date.now() + 330 * 60000;
+  const start = bru.getVar("reportStartDate") || "2026-11-27";
+  const from = new Date(now - 29 * 86400000).toISOString().slice(0, 10);
   bru.setVar("today", new Date(now).toISOString().slice(0, 10));
-  bru.setVar("summaryFrom", new Date(now - 29 * 86400000).toISOString().slice(0, 10));
+  bru.setVar("summaryFrom", from < start ? start : from);
 }
 
 script:post-response {
@@ -43,6 +46,12 @@ tests {
     expect(res.status).to.equal(200);
     expect(res.body.summary).to.have.property("compliance");
     expect(res.body.days).to.be.an("array");
+  });
+  test("nothing before the start date", function () {
+    const start = bru.getVar("reportStartDate") || "2026-11-27";
+    expect(res.body.from >= start).to.equal(true);
+    res.body.days.forEach(d => expect(d.date >= start).to.equal(true));
+    res.body.reports.forEach(r => expect(r.reportDate >= start).to.equal(true));
   });
 }
 
@@ -96,4 +105,8 @@ docs {
   |---|---|
   | 403 | Not this employee's HOD (and not SuperUser / Admin), or asking for your own summary |
   | 400 | Bad dates, `from` after `to`, `from` in the future, or more than 93 days |
+  | 400 | `to` is before the start date (`startDate` in Get Access, 27 Nov 2026) — "Day reports start from … — earlier dates are not available." |
+
+  **Start date:** a `from` earlier than the start date is moved up to it (the response's `from` shows the
+  date actually used) — data before the production launch is never shown or counted as missing.
 }

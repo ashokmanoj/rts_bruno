@@ -35,6 +35,14 @@ script:post-response {
   }
 }
 
+tests {
+  test("team day status is returned", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.rows).to.be.an("array");
+    expect(res.body.date >= (bru.getVar("reportStartDate") || "2026-11-27")).to.equal(true);
+  });
+}
+
 docs {
   # Team - Get Day Status
 
@@ -46,7 +54,7 @@ docs {
   ## Query
   | Param | Notes |
   |---|---|
-  | `date` | `YYYY-MM-DD`, default today |
+  | `date` | `YYYY-MM-DD`, default today. Not before the start date (27 Nov 2026) → otherwise `400` "Day reports start from …" |
   | `dept` | Filter by department |
   | `search` | Name or Emp ID |
   | `status` | `Submitted`, `Draft`, `Missing`, `Not Started`, `Off` |
