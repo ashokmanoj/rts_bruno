@@ -60,7 +60,7 @@ docs {
     and report-by-id all start here, and date pickers cannot go before it.
   - `backdateLimitDays` — `0` = same-day only (default). Set by env `DAILY_REPORT_BACKDATE_DAYS`.
   - `canWriteOwn` — show **My Report**: the user holds at least one role other than
-    HOD / Admin / SuperUser (Requestor, Intern, RM, …). When `false`, the `/me/*` endpoints return `403`.
+    HOD / Admin / SuperUser / DeptHOD (Requestor, Intern, RM, …). When `false`, the `/me/*` endpoints return `403`.
   - `canViewTeam` — show **Team Reports**: SuperUser / Admin, the **HOD** of at least one
     team member, or a user who holds only HOD / Admin / SuperUser.
   - `scope` — `"team"` (team members whose HOD is this user) or `"all"` (SuperUser, Admin).
@@ -73,6 +73,7 @@ docs {
   | Requestor / Intern / RM / … only | My Report |
   | HOD, Admin or SuperUser only | Team Reports |
   | Both kinds (e.g. Requestor + HOD) | My Report + Team Reports |
+  | Logged in as **DeptHOD** | No Day Report — every `/daily-reports` call returns `403` "Day Report is not available for the DeptHOD role." |
 
   ## Who sees an employee's daily reports
   Only the employee's own **HOD**, **SuperUser** and **Admin** — view only.

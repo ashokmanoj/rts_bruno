@@ -1,0 +1,41 @@
+meta {
+  name: DeptHOD - No Day Report (403)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/daily-reports/access
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  console.log(res.status === 403 ? `✅ Blocked: ${res.body.error}` : `❌ Expected 403, got ${res.status} — are you logged in as DeptHOD?`);
+}
+
+tests {
+  test("Day Report is not available while logged in as DeptHOD", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.equal("Day Report is not available for the DeptHOD role.");
+  });
+}
+
+docs {
+  # DeptHOD - No Day Report (403)
+
+  Log in as **DeptHOD** first (pick the DeptHOD role at Select Role).
+
+  The Day Report tab is hidden for DeptHOD, and **every** `/daily-reports` endpoint
+  (access, my report, team, summary, export, …) returns:
+
+  `403 { "error": "Day Report is not available for the DeptHOD role." }`
+
+  A user who also holds another role (e.g. Requestor) can switch to that role to use Day Report.
+  Users who hold only DeptHOD are not expected to write reports — they are left out of team
+  lists, Missing counts, exports and the reminder.
+}
