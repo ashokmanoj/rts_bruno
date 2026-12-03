@@ -40,8 +40,8 @@ tests {
 docs {
   # Team - Export Excel
 
-  Downloads an `.xlsx` of the reports the user can see (drafts excluded) — an HOD gets
-  their own employees, SuperUser / Admin get everyone, anyone else gets an empty file.
+  Downloads an `.xlsx` of the reports the user can see (drafts excluded) — an HOD / RM gets
+  their own employees, SuperUser / Admin get everyone, a Requestor / Intern gets `403`.
   Max **93 days** per export. Pass `empId` to export one employee (the **Export** button on
   the Employee summary screen does this).
 
@@ -57,6 +57,8 @@ docs {
   ## Sheets
   - **Reports** — Date, Emp ID, Name, Dept, Type, Status, Tasks, Effectiveness (0-10), Late, Blockers, Submitted At
   - **Task Entries** — Date, Emp ID, Name, Dept, Slot, Task, Details
+
+  Rows are ordered by date, then **A–Z by employee name** within each date.
 
   In Bruno, use **Save Response** to store the file.
 }

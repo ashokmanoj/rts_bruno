@@ -47,9 +47,11 @@ docs {
   # Team - Get Day Status
 
   Report status of every employee the user can see, for one day (any past date) — view only.
-  - **HOD** → employees whose HOD they are (Requestors, Interns, …).
+  - **HOD** (holds the HOD role) → employees whose HOD they are (Requestors, Interns, …).
+  - **RM** (holds the RM role) → employees whose RM they are.
   - **SuperUser / Admin** → everyone.
-  - Anyone else → empty list.
+  - Requestor / Intern → `403` "Team Reports are only for HOD, RM, Admin and SuperUser."
+    (even when set as someone's HOD / RM in the user records).
 
   ## Query
   | Param | Notes |
@@ -74,6 +76,7 @@ docs {
     ]
   }
   ```
+  - `rows` are sorted **A–Z by employee name** (case-insensitive; Emp ID breaks ties) — also when filtered by `status`.
   - A draft left on a closed day counts as `Missing`.
   - `Not Started` = today, no report yet. `Off` = non-working day.
 }

@@ -1,0 +1,43 @@
+meta {
+  name: Requestor - No Team Reports (403)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/daily-reports/team/members
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  console.log(res.status === 403 ? `✅ Blocked: ${res.body.error}` : `❌ Expected 403, got ${res.status} — are you logged in as a Requestor / Intern (without the HOD or RM role)?`);
+}
+
+tests {
+  test("Team Reports are refused for Requestor / Intern", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.equal("Team Reports are only for HOD, RM, Admin and SuperUser.");
+  });
+}
+
+docs {
+  # Requestor - No Team Reports (403)
+
+  Log in as a **Requestor or Intern** who does **not** hold the HOD or RM role.
+
+  Team Reports are for users holding the **HOD** role (employees whose HOD they are), the **RM**
+  role (employees whose RM they are), plus **Admin** and **SuperUser**. Being set as someone's
+  HOD / RM in the user records is not enough. For a Requestor / Intern:
+
+  - `GET /access` → `canViewTeam: false` (only the My Report tab shows)
+  - `/team`, `/team/members`, `/team/members/:empId/summary`, `/export`, `/calendar?empId=…` → `403`
+    "Team Reports are only for HOD, RM, Admin and SuperUser."
+  - `GET /:id` of another employee's report → `403` "Access denied."
+
+  A user holding **Requestor + HOD** (or an **RM**) gets both tabs.
+}

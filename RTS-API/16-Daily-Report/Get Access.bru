@@ -49,6 +49,7 @@ docs {
     "canWriteOwn": true,
     "canViewTeam": true,
     "scope": "team",
+    "teamBy": ["RM"],
     "teamSize": 6,
     "depts": []
   }
@@ -61,8 +62,11 @@ docs {
   - `backdateLimitDays` — `0` = same-day only (default). Set by env `DAILY_REPORT_BACKDATE_DAYS`.
   - `canWriteOwn` — show **My Report**: the user holds at least one role other than
     HOD / Admin / SuperUser / DeptHOD (Requestor, Intern, RM, …). When `false`, the `/me/*` endpoints return `403`.
-  - `canViewTeam` — show **Team Reports**: SuperUser / Admin, the **HOD** of at least one
-    team member, or a user who holds only HOD / Admin / SuperUser.
+  - `canViewTeam` — show **Team Reports**: SuperUser / Admin, or a user who **holds the HOD or RM role**
+    (even with no team members yet). Never Requestor / Intern — being set as someone's HOD / RM in
+    the user records is not enough; their team endpoints return `403` "Team Reports are only for HOD, RM, Admin and SuperUser."
+  - `teamBy` — which links make up the team: `["HOD"]` (employees whose HOD they are), `["RM"]`
+    (employees whose RM they are), or both. Empty for SuperUser / Admin (`scope: "all"`).
   - `scope` — `"team"` (team members whose HOD is this user) or `"all"` (SuperUser, Admin).
   - `teamSize` — number of team members the user can see (only users who write reports).
   - `depts` — department filter list (only filled for `scope: "all"`).
@@ -70,12 +74,14 @@ docs {
   ## Views by role (all roles the user holds)
   | Roles | Views |
   |---|---|
-  | Requestor / Intern / RM / … only | My Report |
+  | Requestor / Intern / … only | My Report |
+  | RM | My Report + Team Reports (employees whose RM they are) |
   | HOD, Admin or SuperUser only | Team Reports |
   | Both kinds (e.g. Requestor + HOD) | My Report + Team Reports |
+  | Requestor / Intern (even if set as someone's HOD / RM) | My Report only |
   | Logged in as **DeptHOD** | No Day Report — every `/daily-reports` call returns `403` "Day Report is not available for the DeptHOD role." |
 
   ## Who sees an employee's daily reports
-  Only the employee's own **HOD**, **SuperUser** and **Admin** — view only.
-  RM, Management and HR DeptHOD do not see them. There is **no approve / return** step.
+  The employee's own **HOD** and **RM** (each only if they hold that role), **SuperUser** and **Admin** — view only.
+  Management and DeptHOD do not see them. There is **no approve / return** step.
 }

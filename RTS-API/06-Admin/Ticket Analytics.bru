@@ -70,10 +70,10 @@ docs {
   | stage | meaning |
   |---|---|
   | `rejected` | any approver (RM / HOD / DeptHOD / Management / assigned RM / assigned HOD) rejected it |
-  | `resolved` | resolution submitted (incl. awaiting acknowledgement — `awaitingAck: true`) or closed |
-  | `approved` | approved by someone, work still in progress |
-  | `pending`  | checking / forwarded, awaiting a decision |
-  | `open`     | nobody has acted yet |
+  | `ackPending` | resolution submitted, awaiting requestor acknowledgement (`awaitingAck: true`) |
+  | `resolved` | closed — requestor acknowledged |
+  | `approved` | approved by the **assigned** dept (DeptHOD / Management / assigned RM / assigned HOD), work in progress |
+  | `open`     | assigned dept hasn't approved yet — not acted, **checking**, or just forwarded to it. Requestor's own RM/HOD approval alone stays `open` |
 
   ## Fields
 
@@ -81,4 +81,8 @@ docs {
   - `hodEmpId` / `hodName` / `hodDept` — the **requestor's** HOD (null if none set)
   - `durationHrs` — hours from creation to resolution / rejection; `null` while in progress
   - `teamSizeByHod` — active users reporting to each HOD (keyed by HOD empId)
+  - `approval` — `{ stage: "own" | "assigned", days, overdue }` when the ticket is awaiting approval, else `null`.
+    Same rules as **Pending Approvals** / the reminder push (`own` = requestor's HOD, `assigned` = assigned dept).
+    `overdue` = waited `approvalReminderDays`+ days. Overlaps the stages — it is **not** a stage.
+  - `approvalReminderDays` — reminder threshold (3)
 }

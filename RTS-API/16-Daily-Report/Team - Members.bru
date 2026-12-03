@@ -33,11 +33,12 @@ docs {
   # Team - Members
 
   Employees whose daily reports the user can see — used for the employee picker on the
-  **Employee summary** screen. Sets `{{summaryEmpId}}` to the first employee.
+  **Employee summary** screen. Sorted **A–Z by name** (case-insensitive). Sets `{{summaryEmpId}}` to the first employee.
 
-  - **HOD** → active employees whose HOD they are (Requestors, Interns, …).
+  - **HOD** (holds the HOD role) → active employees whose HOD they are (Requestors, Interns, …).
+  - **RM** (holds the RM role) → active employees whose RM they are.
   - **SuperUser / Admin** → all active employees (optional `dept` filter).
-  - Anyone else → empty list.
+  - Requestor / Intern → `403` "Team Reports are only for HOD, RM, Admin and SuperUser."
 
   ## Response
   ```json
