@@ -41,7 +41,7 @@ docs {
   {
     "report": {
       "id": 42, "empId": "GC-1001", "reportDate": "2026-11-23", "mode": "half", "status": "Submitted",
-      "blockers": "Waiting for VPN access", "rating": 8, "isLate": false, "dayClosed": false,
+      "blockers": "Waiting for VPN access", "rating": 8, "isLate": false, "autoSubmitted": false, "dayClosed": false,
       "submittedAt": "2026-11-23T12:40:00.000Z",
       "entries": [ { "id": 101, "slot": "FIRST_HALF", "title": "Code review", "description": null }, { "id": 102, "slot": "SECOND_HALF", "title": "Fixed the login bug", "description": "PR #12" } ],
       "owner": { "empId": "GC-1001", "name": "Esha Employee", "dept": "Software", "designation": "Developer" }
@@ -50,4 +50,7 @@ docs {
   ```
   Older reports may have `status` `"Approved"` or `"Returned"` from the retired review
   step — treat both as submitted.
+
+  `autoSubmitted: true` = the employee left it as a draft and it was submitted automatically
+  after 11:59 PM (see **SuperUser - Run Auto-Submit**).
 }

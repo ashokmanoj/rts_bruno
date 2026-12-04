@@ -85,7 +85,7 @@ docs {
     },
     "days": [
       { "date": "2026-11-23", "dow": 1, "nonWorking": null, "status": "Submitted", "reportId": 42,
-        "mode": "half", "rating": 7, "entryCount": 2, "hasBlockers": true, "isLate": false,
+        "mode": "half", "rating": 7, "entryCount": 2, "hasBlockers": true, "isLate": false, "autoSubmitted": false,
         "submittedAt": "2026-11-23T12:25:00.000Z" },
       { "date": "2026-11-22", "dow": 0, "nonWorking": "Sunday", "status": "Off", "reportId": null }
     ],
@@ -95,8 +95,9 @@ docs {
 
   - `days` — every date in the range, newest first. `status`: `Submitted`, `Draft` (today,
     not yet submitted), `Not Started` (today, nothing yet), `Missing` (working day without a
-    submitted report — an unsubmitted draft on a closed day counts as missing), `Off` (Sunday,
-    2nd / 4th Saturday, holiday).
+    submitted report — a saved draft with tasks is auto-submitted after 11:59 PM, so only an
+    empty draft counts as missing), `Off` (Sunday, 2nd / 4th Saturday, holiday).
+    `autoSubmitted: true` marks a day that was submitted automatically.
   - `compliance` — submitted ÷ working days, in %. Today is left out of the base until it is submitted.
   - `reports` — the full reports (with tasks) in the range, newest first.
 

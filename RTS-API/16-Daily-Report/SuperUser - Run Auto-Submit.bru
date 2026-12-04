@@ -1,0 +1,75 @@
+meta {
+  name: SuperUser - Run Auto-Submit
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/daily-reports/auto-submit/run
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "dryRun": true
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    console.log(`✅ ${res.body.count} draft(s) ${res.body.submitted ? "submitted" : "would be submitted"}${res.body.autoSubmitEnabled ? "" : " — nightly auto-submit is OFF (DAILY_REPORT_AUTO_SUBMIT=false)"}`);
+    (res.body.rows || []).slice(0, 20).forEach(r => console.log("  ", JSON.stringify(r)));
+  } else if (res.status === 403) {
+    console.log("❌ SuperUser only");
+  } else {
+    console.log("❌", res.status, res.body.error);
+  }
+}
+
+tests {
+  test("auto-submit job answers with the drafts", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.rows).to.be.an("array");
+    expect(res.body.count).to.equal(res.body.rows.length);
+  });
+}
+
+docs {
+  # SuperUser - Run Auto-Submit
+
+  Runs the **draft auto-submit** job by hand. It also runs by itself every night at
+  **12:00 AM IST** (just after the 11:59 PM cut-off) and once when the server starts.
+
+  - `"dryRun": true` (default) — only lists the drafts that **would** be submitted.
+  - `"dryRun": false` — submits them now.
+
+  ## What gets submitted
+  - Drafts of **closed days** only (never today's) — the last **3** closed days, not before the
+    start date (27 Nov 2026).
+  - With **at least one task**. Submitted **as they are** — a missing half or rating does not block it.
+  - Only active users. Empty drafts are left alone and stay **Missing**.
+  - Only what was **saved** — unsaved changes in someone's browser are not included.
+  - No notification is sent.
+
+  Auto-submitted reports show `"autoSubmitted": true` (Team day rows, employee summary days,
+  report by id), an **Auto** tag in Team Reports, and **Auto-submitted = Yes** in the Excel export.
+
+  Nightly run on/off: `DAILY_REPORT_AUTO_SUBMIT` (on unless `"false"`). This request works either way.
+
+  Requires: SuperUser (403 otherwise).
+
+  ## Response
+  ```json
+  {
+    "count": 2,
+    "rows": [ { "id": 41, "empId": "GC-1001", "name": "Esha Employee", "date": "2026-12-03", "tasks": 3 } ],
+    "submitted": false,
+    "autoSubmitEnabled": true
+  }
+  ```
+}

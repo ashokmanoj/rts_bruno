@@ -70,9 +70,18 @@ docs {
   A draft with only the First Half is fine; the report **cannot be submitted** until
   both halves have at least one task and Today's Effectiveness is rated (0–10).
 
+  ## When the web page calls this
+  Only when the user clicks **Save draft** / **Save First Half** (and **Submit report**, with
+  `"action": "submit"`). While typing, the page keeps the work in the browser's
+  `localStorage` only (key `rts.dayReport.local.<empId>.<date>`) — nothing reaches the server,
+  so it survives a refresh on that device but is **not** in the database, not visible to the
+  HOD / RM, and **not auto-submitted** at midnight until it is saved here.
+
   ## Rules
   - Only today (IST) — until 11:59 PM. Past or future dates → `400`.
   - A `Submitted` report must be withdrawn first (`409`) — today only.
+  - A saved draft (with at least one task) left at 11:59 PM is submitted automatically just after
+    midnight — see **SuperUser - Run Auto-Submit**.
 
   ## Response
   `{ "report": { ...same shape as Get My Report... } }`

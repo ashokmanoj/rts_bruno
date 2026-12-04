@@ -70,13 +70,14 @@ docs {
       {
         "empId": "AI-2340", "name": "Bisal Shah", "dept": "Software", "designation": "Game Developer-Intern",
         "reportId": 42, "status": "Submitted", "mode": "half", "entryCount": 3,
-        "isLate": false, "submittedAt": "2026-11-23T12:40:00.000Z", "lastUpdated": "2026-11-23T12:40:00.000Z",
+        "isLate": false, "autoSubmitted": false, "submittedAt": "2026-11-23T12:40:00.000Z", "lastUpdated": "2026-11-23T12:40:00.000Z",
         "rating": 8, "hasBlockers": true
       }
     ]
   }
   ```
   - `rows` are sorted **A–Z by employee name** (case-insensitive; Emp ID breaks ties) — also when filtered by `status`.
-  - A draft left on a closed day counts as `Missing`.
+  - A draft with tasks is submitted automatically after 11:59 PM → `Submitted` with `autoSubmitted: true`.
+    An empty draft left on a closed day counts as `Missing`.
   - `Not Started` = today, no report yet. `Off` = non-working day.
 }
