@@ -1,0 +1,77 @@
+meta {
+  name: Request to Close
+  type: http
+  seq: 32
+}
+
+patch {
+  url: {{baseUrl}}/requests/{{requestId}}/close-request
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "reason": "Issue resolved on our side — the printer is working again."
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const cr = res.body.closeRequest;
+    console.log(`✅ Close requested on #${res.body.id} — status ${cr?.status}, waiting on ${cr?.holder?.label || "—"}`);
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # Request to Close
+
+  Ask to close an **open** ticket. The request goes to whoever holds the ticket now, who then
+  accepts or rejects it (**Close Request - Accept / Reject**).
+
+  ## Who can raise it
+  - The **requestor** (ticket owner), or
+  - an approver who already passed the ticket on — the requestor's **RM** once RM approved,
+    the requestor's **HOD** once HOD approved.
+
+  ## Who decides (the "holder")
+  requestor's RM → requestor's HOD (once RM approved) → assigned dept RM / HOD / DeptHOD
+  (once HOD approved). The response's `closeRequest.holder` / `closeRequestHolder` says who.
+
+  ## Body
+  | Field | Notes |
+  |---|---|
+  | `reason` | **Required**, max 2000 chars (HTML is stripped) |
+
+  ## What happens
+  - `closeRequest.status` becomes `"Pending"`.
+  - A system chat message `Close Requested` is added to the ticket.
+  - The holder(s) get a push; when an approver raised it, the requestor is told too.
+  - The ticket shows as unread for everyone except the person who asked.
+
+  ## Response
+  The full ticket (same shape as **Get Request by ID**), including:
+  ```json
+  "closeRequest": {
+    "status": "Pending",
+    "reason": "Issue resolved on our side — the printer is working again.",
+    "requestedAt": "…", "actionBy": null, "actionAt": null, "rejectReason": null,
+    "byEmpId": "GC-1001", "by": "Ravi (Requestor)",
+    "holder": { "stage": "assigned", "roles": ["RM", "HOD", "DeptHOD"], "dept": "IT", "empId": null, "label": "IT — RM / HOD / Dept HOD" }
+  }
+  ```
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `Please enter the reason for closing this ticket.` · `Broadcast tickets cannot be closed this way.` |
+  | 403 | `Only the requestor, or an approver who already approved this ticket, can ask to close it.` |
+  | 404 | `Request not found.` |
+  | 409 | `This ticket is already closed or awaiting acknowledgement.` · `A close request is already pending for this ticket.` |
+}

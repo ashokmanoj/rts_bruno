@@ -1,0 +1,44 @@
+meta {
+  name: Task Report - Missing Outcome (400)
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/daily-reports/me/task-entries/bruno-validation-outcome
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "session": "first",
+    "taskTitle": "Prepare monthly MIS report",
+    "workDone": "Collected the sales sheets",
+    "outcome": "   ",
+    "minutes": 30
+  }
+}
+
+tests {
+  test("rejected — outcome is mandatory", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.contain("Describe the outcome");
+  });
+}
+
+docs {
+  # Task Report - Missing Outcome (400)
+
+  Negative check: a task report must have the outcome (same as the My Tasks popup).
+
+  Expected: `400` — `Describe the outcome.`
+
+  The other required fields give: `Choose First Half (pre-lunch) or Second Half (post-lunch).`
+  (`session` not `first` / `second`), `Task name is required.`, `Describe what you did.`
+  Nothing is saved.
+}

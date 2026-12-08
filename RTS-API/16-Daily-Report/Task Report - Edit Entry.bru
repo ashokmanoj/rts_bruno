@@ -1,0 +1,67 @@
+meta {
+  name: Task Report - Edit Entry
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/daily-reports/me/task-entries/{{taskLogId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "session": "second",
+    "taskTitle": "Prepare monthly MIS report",
+    "taskCode": "TH-0002-01",
+    "taskHead": "Monthly MIS Report",
+    "workDone": "Collected the sales sheets from all 6 branches and checked the totals",
+    "outcome": "Final report shared with MD",
+    "minutes": 120
+  }
+}
+
+script:pre-request {
+  if (!bru.getVar("taskLogId")) throw new Error("Run 'Task Report - Add Entry' first (it sets {{taskLogId}}).");
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const e = res.body.report.entries.find(x => x.taskLogId === bru.getVar("taskLogId"));
+    console.log(`✅ Updated · ${e.slot} · ${e.minutes} min · ${e.outcome}`);
+  } else {
+    console.log("❌", res.status, res.body.error);
+  }
+}
+
+tests {
+  test("same entry is updated (moved to Second Half, no duplicate)", function () {
+    expect(res.status).to.equal(200);
+    const list = res.body.report.entries.filter(x => x.taskLogId === bru.getVar("taskLogId"));
+    expect(list.length).to.equal(1);
+    expect(list[0].slot).to.equal("SECOND_HALF");
+    expect(list[0].minutes).to.equal(120);
+  });
+}
+
+docs {
+  # Task Report - Edit Entry
+
+  Called by **My Tasks → Report history → Edit**. Same URL and body as
+  **Task Report - Add Entry**: when an entry for `:logId` already exists it is **updated**
+  (half, task name, note, what was done, outcome, time) instead of a new one being added.
+  My Tasks also calls it when the task's **name or note** is changed with **Update task** —
+  today's reports of that task are refreshed (closed days are left as they were).
+  `completedAt` is not needed — the entry stays on its own day.
+
+  Run **Task Report - Add Entry** first — it sets `{{taskLogId}}`.
+
+  ## Errors
+  Same as Add Entry. Editing a report whose day is closed → `409`
+  (`The Day Report for <date> is closed — the change was saved in My Tasks only.`).
+}

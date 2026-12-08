@@ -32,8 +32,8 @@ docs {
   ## Who can open it
   - The employee's **HOD** or **RM** (holding that role), **SuperUser**, **Admin** — any date from the start date (27 Nov 2026).
     A report dated before it (pre-launch test data) returns `404 Report not found.`
-  - The owner — **today's report only**. Their own past report returns `403`
-    ("Past reports are not available. You can only see and edit today's report.").
+  - The owner — today's report and their **last one month** (same day last month → today),
+    read only. An older own report returns `403` ("Your history covers … to today.").
   - Anyone else (Management, another HOD / RM, a Requestor set as HOD without the role, …) — `403 Access denied.`
 
   ## Response

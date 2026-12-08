@@ -1,0 +1,77 @@
+meta {
+  name: Get My History
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/daily-reports/me/history
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const s = res.body.summary;
+    console.log(`✅ ${res.body.from} → ${res.body.to} (history from ${res.body.historyFrom}) · submitted ${s.submitted}/${s.workingDays} · missed ${s.missing} · avg ${s.avgRating ?? "-"}/10`);
+    const first = (res.body.reports || []).find(r => r.reportDate !== res.body.today);
+    if (first) bru.setVar("dailyReportId", first.id);
+  } else {
+    console.log("❌", res.status, res.body.error);
+  }
+}
+
+tests {
+  test("own history from the same day last month to today", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.from >= res.body.historyFrom).to.equal(true);
+    expect(res.body.to <= res.body.today).to.equal(true);
+    expect(res.body.days).to.be.an("array");
+    expect(res.body.reports).to.be.an("array");
+  });
+}
+
+docs {
+  # Get My History
+
+  The logged-in employee's **own** reports, read only — from the **same day last month** to
+  today (e.g. on 8 Jan → 8 Dec – 8 Jan; never before the start date 27 Nov 2026).
+  Used by the web page's **My Report**: the ‹ › arrows next to the date step back through these
+  days, and the calendar on the right colours each day (green Submitted, amber Draft, red Missed,
+  grey Off, violet dot = auto-submitted) — click a day to open it read only.
+
+  For anyone with My Report (`canWriteOwn: true` — Requestor, Intern, RM, …).
+  HOD / Admin / SuperUser-only users → `403`.
+
+  ## Query (optional)
+  | Param | Notes |
+  |---|---|
+  | `from` | `YYYY-MM-DD`, default `historyFrom`. Earlier dates are moved up to `historyFrom` |
+  | `to` | `YYYY-MM-DD`, default today. Later dates are moved back to today |
+
+  Errors: `to` before `historyFrom` → `400` "Your history covers … to today.";
+  `from` after `to` → `400`.
+
+  ## Response
+  Same shape as **Team - Employee Summary**, plus `historyFrom`:
+  ```json
+  {
+    "employee": { "empId": "GC-1001", "name": "Esha Employee", "dept": "Software", "designation": "Developer", "role": "Requestor" },
+    "from": "2026-11-27", "to": "2026-12-08", "today": "2026-12-08", "historyFrom": "2026-11-27",
+    "summary": { "days": 12, "workingDays": 9, "submitted": 4, "missing": 5, "compliance": 50, "avgRating": 6.8, "totalTasks": 6, "blockerDays": 1 },
+    "days": [
+      { "date": "2026-12-07", "status": "Submitted", "reportId": 41, "rating": 8, "entryCount": 2, "autoSubmitted": false },
+      { "date": "2026-12-04", "status": "Missed", "reportId": null, "rating": null, "entryCount": 0, "autoSubmitted": false }
+    ],
+    "reports": [ { "id": 41, "reportDate": "2026-12-07", "status": "Submitted", "entries": [ ... ] } ]
+  }
+  ```
+  Sets `{{dailyReportId}}` to the newest past report — **Get Report by ID** then opens it
+  (owners can open their own reports of the last one month).
+
+  Read only: past reports cannot be edited — **Save Draft / Submit** work for today only.
+}

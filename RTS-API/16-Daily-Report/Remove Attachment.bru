@@ -1,0 +1,44 @@
+meta {
+  name: Remove Attachment
+  type: http
+  seq: 19
+}
+
+delete {
+  url: {{baseUrl}}/daily-reports/me/{{today}}/attachments/0
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  bru.setVar("today", new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10));
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ Removed — ${res.body.attachments.length} attachment(s) left`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Remove Attachment
+
+  Removes one file from **today's** Day Report. The last part of the URL is the file's
+  **index** (0 = first) in the `attachments` list from **Upload Attachments** / **Get My Report**.
+  The stored file is deleted too.
+
+  Same rules as uploading: today only, Draft only.
+
+  ## Response
+  `{ "attachments": [ …the files left… ] }`
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 404 | `Report not found.` · `Attachment not found.` (bad index) |
+  | 409 | `This report is submitted. Withdraw it first to make changes.` |
+  | 400 | Day closed |
+}

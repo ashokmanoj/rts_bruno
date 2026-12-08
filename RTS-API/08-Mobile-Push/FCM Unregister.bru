@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/push/fcm/unregister
+  url: {{baseUrl}}/push/fcm-unregister
   body: json
   auth: none
 }
@@ -40,7 +40,7 @@ docs {
   ```dart
   // On logout, remove the token before clearing the session:
   final token = await FirebaseMessaging.instance.getToken();
-  await api.post('/push/fcm/unregister', { 'token': token });
+  await api.post('/push/fcm-unregister', { 'token': token });
   await FirebaseMessaging.instance.deleteToken();
   // then clear local auth state
   ```

@@ -1,0 +1,32 @@
+meta {
+  name: Welcome Email - Reset Template
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/admin/welcome-email/template
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ ${res.body.message} — subject: ${res.body.template.subject}`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Welcome Email - Reset Template
+
+  Deletes the saved template so the **built-in default** is used again.
+
+  ## Access
+  **SuperUser** and the **HR** DeptHOD only — else `403`.
+
+  ## Response
+  `{ "message": "Welcome email reset to default.", "template": { …default…, "isDefault": true } }`
+}

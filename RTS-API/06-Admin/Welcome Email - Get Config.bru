@@ -1,0 +1,60 @@
+meta {
+  name: Welcome Email - Get Config
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/admin/welcome-email
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const b = res.body;
+    console.log(`✅ Template "${b.template.subject}" (${b.template.isDefault ? "default" : `saved by ${b.template.updatedBy}`}) · can edit: ${b.canEditTemplate}`);
+    b.senders.forEach(s => console.log(`   ${s.key}: ${s.email} — ${s.prefixes.join("/")} — ${s.configured ? "ready" : "NOT configured"}`));
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # Welcome Email - Get Config
+
+  Everything the "Send welcome email" screen needs: the HR mailboxes it can be sent from,
+  the placeholders, the current template and the built-in default.
+
+  ## Access
+  SuperUser, Admin, Management, and the **HR** DeptHOD (anyone who can create users) — else `403`.
+  `canEditTemplate` is `true` only for **SuperUser** and the **HR** DeptHOD.
+
+  ## Response
+  ```json
+  {
+    "senders": [
+      { "key": "appsndevices", "email": "hr@appsndevices.com",  "label": "Apps & Devices", "prefixes": ["AC", "AI"], "configured": true },
+      { "key": "gumbi",        "email": "hr@gumbisoftware.com", "label": "Gumbi Software", "prefixes": ["GC"],       "configured": true },
+      { "key": "edutel",       "email": "hr@edutel.in",         "label": "Edutel",         "prefixes": ["EC"],       "configured": false }
+    ],
+    "placeholders": { "name": "User's full name", "empId": "User ID (e.g. AC-1207)", "email": "User's email (their Login ID)" },
+    "template": {
+      "subject": "Welcome to TELERTS – Your Login Details", "body": "Dear {{name}}, …",
+      "updatedBy": null, "updatedAt": null, "isDefault": true, "canSave": true
+    },
+    "defaultTemplate": { "subject": "…", "body": "…" },
+    "canEditTemplate": true
+  }
+  ```
+  - `prefixes` — Employee ID prefixes that use this mailbox by default (AC-1207 → `appsndevices`).
+    Other prefixes have no default; the admin picks one.
+  - `configured: false` — that mailbox has no SMTP password in `.env` (`WELCOME_MAIL_<ENV>_PASS`); sending from it fails.
+  - `template.canSave: false` — the `email_templates` table does not exist yet (migration
+    `add_email_templates` not applied); the default is used and saving is refused.
+  - The body is plain text: `**text**` is bold and links become clickable. Placeholders: `{{name}}`, `{{empId}}`, `{{email}}`.
+}

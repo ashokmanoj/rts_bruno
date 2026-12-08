@@ -1,0 +1,58 @@
+meta {
+  name: Welcome Email - Save Template
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/admin/welcome-email/template
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "subject": "Welcome to TELERTS – Your Login Details",
+    "body": "Dear {{name}},\n\nWelcome aboard! Your Employee ID is {{empId}}.\n\nWebsite: https://telerts.com\nLogin ID: {{email}}\n\n**Note:** reset your password after your first login."
+  }
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ ${res.body.message} — saved by ${res.body.template.updatedBy}`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Welcome Email - Save Template
+
+  Saves the welcome email's subject and body (replaces the saved one). Used for every
+  welcome email sent afterwards.
+
+  ⚠ Bruno replaces `{{name}}`-style text with its own variables. To keep the placeholders
+  literally, make sure no Bruno variable called `name`, `empId` or `email` is set — or edit the
+  template from the web page instead.
+
+  ## Access
+  **SuperUser** and the **HR** DeptHOD only — else `403 "Only SuperUser or HR can edit the welcome email."`
+
+  ## Body
+  | Field | Notes |
+  |---|---|
+  | `subject` | Required, max 300 chars |
+  | `body` | Required, max 20000 chars, plain text (`**bold**`, links clickable) |
+
+  Placeholders: `{{name}}`, `{{empId}}`, `{{email}}`.
+
+  ## Response
+  `{ "message": "Welcome email saved.", "template": { "subject", "body", "updatedBy": "Hema (GC-1005)", "updatedAt", "isDefault": false, "canSave": true } }`
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `Subject is required.` · `Email body is required.` · too long · `The email template table has not been created yet. Ask the admin to run the add_email_templates migration.` |
+  | 403 | Not SuperUser / HR DeptHOD |
+}

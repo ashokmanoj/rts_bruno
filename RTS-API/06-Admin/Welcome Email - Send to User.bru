@@ -1,0 +1,56 @@
+meta {
+  name: Welcome Email - Send to User
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/admin/users/AC-1053/welcome-email
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "sender": "appsndevices"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ ${res.body.message}`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Welcome Email - Send to User
+
+  Sends (or re-sends) the welcome email to one user, using the current template, from the
+  chosen HR mailbox. Change `AC-1053` in the URL to the user's Employee ID.
+
+  ⚠ This sends a real email to the user's address.
+
+  ## Access
+  SuperUser, Admin, Management, and the **HR** DeptHOD — else `403`.
+
+  ## Body
+  | Field | Notes |
+  |---|---|
+  | `sender` | **Required** — a sender `key` from **Welcome Email - Get Config**: `appsndevices`, `gumbi` or `edutel` |
+
+  ## Response
+  ```json
+  { "message": "Welcome email sent to ravi@example.com from hr@appsndevices.com.", "empId": "AC-1053", "to": "ravi@example.com", "from": "hr@appsndevices.com" }
+  ```
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `Choose which HR email to send from.` · `User "<id>" has no email address.` |
+  | 403 | `Access denied.` |
+  | 404 | `User "<id>" not found.` |
+  | 502 | `Could not send from <mailbox>: <SMTP error>` (e.g. mailbox not configured) |
+}

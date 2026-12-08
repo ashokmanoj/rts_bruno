@@ -1,0 +1,122 @@
+meta {
+  name: Task Report - Add Entry
+  type: http
+  seq: 15
+}
+
+put {
+  url: {{baseUrl}}/daily-reports/me/task-entries/{{taskLogId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "session": "first",
+    "taskTitle": "Prepare monthly MIS report",
+    "taskCode": "TH-0002-01",
+    "taskHead": "Monthly MIS Report",
+    "taskNote": "Use the new MIS template shared by Accounts",
+    "workDone": "Collected the sales sheets from 4 branches and checked the totals",
+    "outcome": "Report shared with MD; 2 branches pending, follow-up on Monday",
+    "minutes": 90,
+    "completedAt": "{{nowIso}}"
+  }
+}
+
+script:pre-request {
+  // A new My Tasks report id each run (the web page sends the report's id — a UUID;
+  // any 1–64 chars of A-Z a-z 0-9 _ - is accepted)
+  bru.setVar("taskLogId", `bruno-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
+  bru.setVar("nowIso", new Date().toISOString());
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const r = res.body.report;
+    bru.setVar("dailyReportId", r.id);
+    const e = r.entries.find(x => x.taskLogId === bru.getVar("taskLogId"));
+    console.log(`✅ Added to Day Report ${res.body.reportDate} (${res.body.status}) · ${e.slot} · ${e.taskCode} ${e.title}`);
+    console.log(`   report total ${r.totalMinutes} min · ${r.entries.length} entr(ies)`);
+  } else {
+    console.log("❌", res.status, res.body.error);
+  }
+}
+
+tests {
+  test("task report is stored as a Day Report entry", function () {
+    expect(res.status).to.equal(200);
+    const e = res.body.report.entries.find(x => x.taskLogId === bru.getVar("taskLogId"));
+    expect(e).to.be.an("object");
+    expect(e.source).to.equal("task");
+    expect(e.slot).to.equal("FIRST_HALF");
+    expect(e.outcome).to.contain("Report shared");
+  });
+}
+
+docs {
+  # Task Report - Add Entry
+
+  Called by **My Tasks** right after the user submits a **Task report** (the popup with
+  First Half / Second Half, "What did you do", "Outcome", time spent). The report is stored
+  as one entry of that day's Day Report, in the half the user picked.
+
+  `:logId` is the report's id in My Tasks (a UUID, set by the pre-request script). The same
+  URL is used to **edit** the entry later — see **Task Report - Edit Entry**.
+
+  ## Body
+  | Field | Type | Notes |
+  |---|---|---|
+  | `session` | `"first"` \| `"second"` | Required → `FIRST_HALF` (pre-lunch) / `SECOND_HALF` (post-lunch) |
+  | `taskTitle` | string | Required, max 1000 → entry `title` |
+  | `workDone` | string | Required, max 3000 → entry `description` ("What did you do") |
+  | `outcome` | string | Required, max 2000 → entry `outcome` |
+  | `minutes` | 0–1440 | Optional time spent (default 0) |
+  | `taskCode` | string | e.g. `TH-0002-01` |
+  | `taskHead` | string | Task head name |
+  | `taskNote` | string | The task's **Note** in My Tasks (optional, max 5000) → entry `taskNote` |
+  | `completedAt` | ISO time | When the report was submitted — decides the day (IST). Default: now |
+
+  ## Rules
+  - The day must still be open (today, until 11:59 PM IST) — else `409`.
+  - No report for that day yet → a **Draft** is created with this entry.
+  - Already **Submitted** → the entry is still added; the status does not change.
+  - The entry is read-only on the Day Report page. Saving / submitting the page
+    (**Save Draft**, **Submit Report**) never deletes or changes it, and it counts towards
+    "First Half / Second Half is mandatory".
+  - `totalMinutes` of the report is recounted.
+  - Max 40 entries per report (typed + task reports) → `400`.
+
+  ## Response
+  ```json
+  {
+    "reportDate": "2026-12-07",
+    "status": "Draft",
+    "report": {
+      "id": 42, "status": "Draft", "totalMinutes": 90,
+      "entries": [
+        {
+          "id": 120, "slot": "FIRST_HALF", "minutes": 90,
+          "title": "Prepare monthly MIS report",
+          "description": "Collected the sales sheets from 4 branches and checked the totals",
+          "outcome": "Report shared with MD; 2 branches pending, follow-up on Monday",
+          "source": "task", "taskLogId": "3f2c…", "taskCode": "TH-0002-01", "taskHead": "Monthly MIS Report",
+          "taskNote": "Use the new MIS template shared by Accounts",
+          "sortOrder": 1000
+        }
+      ]
+    }
+  }
+  ```
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `Choose First Half (pre-lunch) or Second Half (post-lunch).` · `Task name is required.` · `Describe what you did.` · `Describe the outcome.` · `Time spent must be between 0 and 24 hours.` · `Invalid report id.` |
+  | 403 | User holds only HOD / Admin / SuperUser (does not write Day Reports) — My Tasks ignores this quietly |
+  | 409 | `The Day Report for <date> is closed — the change was saved in My Tasks only.` |
+}

@@ -1,0 +1,53 @@
+meta {
+  name: Close Request - Reject
+  type: http
+  seq: 34
+}
+
+patch {
+  url: {{baseUrl}}/requests/{{requestId}}/close-request/decision
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "decision": "Reject",
+    "comment": "The replacement part has not been installed yet — keeping it open."
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    console.log(`✅ Close request rejected — ticket #${res.body.id} stays open (${res.body.closeRequest?.status})`);
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # Close Request - Reject
+
+  The current **holder** rejects a pending close request — the ticket **stays open**.
+  The requestor (or approver) may ask again later with **Request to Close**.
+
+  ## Body
+  | Field | Notes |
+  |---|---|
+  | `decision` | `"Reject"` (anything starting with "reject", any case) |
+  | `comment` | **Required** for a reject — the reason, max 2000 chars |
+
+  ## What happens
+  - `closeRequest.status` → `"Rejected"`, `closeRequest.rejectReason` = the comment.
+  - System chat message `Close Rejected`; whoever raised it (and the requestor) get a push.
+
+  ## Errors
+  Same as **Close Request - Accept**, plus:
+  | Status | When |
+  |---|---|
+  | 400 | `Please enter the reason for rejecting the close request.` |
+}

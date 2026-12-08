@@ -1,0 +1,62 @@
+meta {
+  name: Close Request - Accept
+  type: http
+  seq: 33
+}
+
+patch {
+  url: {{baseUrl}}/requests/{{requestId}}/close-request/decision
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "decision": "Accept",
+    "comment": "Confirmed with the requestor."
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    console.log(`✅ Close request accepted — ticket #${res.body.id} closed: ${res.body.isClosed}`);
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # Close Request - Accept
+
+  The current **holder** accepts a pending close request — the ticket is **closed**.
+  Log in as the holder shown in `closeRequest.holder` (see **Request to Close**).
+
+  ## Body
+  | Field | Notes |
+  |---|---|
+  | `decision` | `"Accept"` (anything starting with "accept", any case) |
+  | `comment` | Optional, max 2000 chars |
+
+  ## What happens
+  - `closeRequest.status` → `"Accepted"`; the ticket is closed and counted as **resolved**
+    (`acknowledgement: "Resolved"`) — no acknowledgement step, the requestor asked for it.
+  - A close record is saved with the reason, who accepted it and the comment.
+  - Recurring ticket → the next cycle date is set (it re-opens then).
+  - System chat message `Close Accepted`; the requestor (and whoever raised it) get a push.
+  - If two holders decide at the same moment, only the first one counts.
+
+  ## Response
+  The full ticket (same shape as **Get Request by ID**).
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `decision must be 'Accept' or 'Reject'.` |
+  | 403 | `You cannot decide on your own close request.` · `Not authorized — this close request is waiting on <holder>.` |
+  | 404 | `Request not found.` |
+  | 409 | `There is no pending close request on this ticket.` · `This ticket is already closed.` · `This close request was already handled.` |
+}

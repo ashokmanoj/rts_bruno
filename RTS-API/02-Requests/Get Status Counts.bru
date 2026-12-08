@@ -1,0 +1,45 @@
+meta {
+  name: Get Status Counts
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/requests/counts
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const c = res.body;
+    console.log(`✅ Open ${c.open} · Closed ${c.closed} · Ack pending ${c.ackPending} · Broadcast ${c.broadcast}`);
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # Get Status Counts
+
+  Ticket totals for the dashboard tabs, for the logged-in user's **current role**
+  (the same visibility filter as `GET /requests`).
+
+  ## Response
+  ```json
+  { "open": 12, "closed": 48, "ackPending": 3, "broadcast": 5 }
+  ```
+
+  | Field | Counts |
+  |---|---|
+  | `open` | Not closed and not waiting for acknowledgement |
+  | `closed` | Closed tickets |
+  | `ackPending` | `assignedStatus = "Pending Acknowledgement"` |
+  | `broadcast` | Broadcast messages |
+
+  Compare **Get Role Counts** — unread open tickets per role, for the role switcher.
+}

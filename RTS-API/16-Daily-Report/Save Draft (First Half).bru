@@ -67,6 +67,12 @@ docs {
   out of the array. Completely empty rows (no title, no description) are ignored —
   the web page always shows one empty task box in each half, and it is never saved.
 
+  **Task reports from My Tasks** (`source: "task"`) are not part of this replace: they are
+  always kept as they are and must not be sent. If one is sent anyway (by its `id`, or with
+  `"source": "task"`) it is ignored — never duplicated or changed. Change them through
+  **Task Report - Edit Entry / Delete Entry**. The 40-entry limit and the 24-hour total
+  count typed and task entries together.
+
   A draft with only the First Half is fine; the report **cannot be submitted** until
   both halves have at least one task and Today's Effectiveness is rated (0–10).
 

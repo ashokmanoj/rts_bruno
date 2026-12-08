@@ -36,9 +36,8 @@ docs {
   The logged-in user's own report for **today** (IST). `{{today}}` is set
   automatically by the pre-request script.
 
-  **No history:** employees can only open today's report. Any other date returns
-  `403` — after 11:59 PM the day closes and that report is no longer visible to
-  the employee (their HOD still sees it in Team Reports).
+  **Today only here:** this endpoint opens and edits only today's report. Any other date
+  returns `403`. Past reports of the last one month are read only — see **Get My History**.
 
   ## Response
   ```json
@@ -55,12 +54,22 @@ docs {
       "blockers": "Waiting for VPN access", "rating": 8,
       "isLate": false, "submittedAt": null, "dayClosed": false,
       "entries": [
-        { "id": 101, "slot": "FIRST_HALF",  "title": "Code review for the login module", "description": null },
-        { "id": 102, "slot": "SECOND_HALF", "title": "Fixed the login bug",              "description": "PR #12" }
+        { "id": 101, "slot": "FIRST_HALF",  "title": "Code review for the login module", "description": null,    "source": "manual" },
+        { "id": 102, "slot": "SECOND_HALF", "title": "Fixed the login bug",              "description": "PR #12", "source": "manual" },
+        {
+          "id": 120, "slot": "FIRST_HALF", "minutes": 90, "source": "task",
+          "title": "Prepare monthly MIS report",
+          "description": "Collected the sales sheets from 4 branches",
+          "outcome": "Report shared with MD",
+          "taskLogId": "3f2c…", "taskCode": "TH-0002-01", "taskHead": "Monthly MIS Report"
+        }
       ]
     }
   }
   ```
+  - `entries[].source` — `"manual"` = typed on the Day Report page · `"task"` = a **My Tasks**
+    task report (see **Task Report - Add Entry**). Task entries also carry `outcome`, `taskLogId`,
+    `taskCode`, `taskHead` (all `null` on typed entries); they are read-only on the page.
   - `report` is `null` when nothing has been saved for today yet.
   - `hodName` — the employee's HOD, the person who sees this report (with SuperUser / Admin).
   - `nonWorking` is e.g. `"Sunday"`, `"2nd Saturday"` or a holiday name.
@@ -68,7 +77,7 @@ docs {
   ## Errors
   | Status | When |
   |---|---|
-  | 403 | Date is not today — "Past reports are not available. You can only see and edit today's report." |
+  | 403 | Date is not today — "Only today's report can be opened and edited here. Past reports (last one month) are read only — use the arrows or the calendar on My Report." (the page reads them from **Get My History**) |
   | 403 | The user holds only HOD / Admin / SuperUser — "Day reports are written by team members. Your role (HOD / Admin / SuperUser) can only view Team Reports." (same on Save / Submit and attachments) |
   | 400 | Bad date format |
 }

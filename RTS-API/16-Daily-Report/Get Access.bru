@@ -20,6 +20,7 @@ script:post-response {
     const views = [b.canWriteOwn && "My Report", b.canViewTeam && "Team Reports"].filter(Boolean).join(" + ");
     // Feature start date — the other team requests never ask for anything earlier
     if (b.startDate) bru.setVar("reportStartDate", b.startDate);
+    if (b.historyFrom) bru.setVar("historyFrom", b.historyFrom);
     console.log(`✅ Today (IST): ${b.today} | reports start: ${b.startDate} | views: ${views} | scope: ${b.scope} | team members: ${b.teamSize}`);
   } else {
     console.log("❌", res.body.error);
@@ -47,6 +48,7 @@ docs {
     "startDate": "2026-11-27",
     "backdateLimitDays": 0,
     "canWriteOwn": true,
+    "historyFrom": "2026-11-27",
     "canViewTeam": true,
     "scope": "team",
     "teamBy": ["RM"],
@@ -62,6 +64,8 @@ docs {
   - `backdateLimitDays` — `0` = same-day only (default). Set by env `DAILY_REPORT_BACKDATE_DAYS`.
   - `canWriteOwn` — show **My Report**: the user holds at least one role other than
     HOD / Admin / SuperUser / DeptHOD (Requestor, Intern, RM, …). When `false`, the `/me/*` endpoints return `403`.
+  - `historyFrom` — first date of the user's own **History** (same day last month, never before
+    `startDate`); `null` when `canWriteOwn` is `false`. See **Get My History**.
   - `canViewTeam` — show **Team Reports**: SuperUser / Admin, or a user who **holds the HOD or RM role**
     (even with no team members yet). Never Requestor / Intern — being set as someone's HOD / RM in
     the user records is not enough; their team endpoints return `403` "Team Reports are only for HOD, RM, Admin and SuperUser."

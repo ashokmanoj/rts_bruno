@@ -1,0 +1,56 @@
+meta {
+  name: Upload Attachments
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/daily-reports/me/{{today}}/attachments
+  body: multipart-form
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipart-form {
+  files: @file()
+}
+
+script:pre-request {
+  bru.setVar("today", new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10));
+}
+
+script:post-response {
+  if (res.status === 200) {
+    console.log(`✅ ${res.body.attachments.length} attachment(s) on today's report`);
+    res.body.attachments.forEach((a, i) => console.log(`   [${i}] ${a.name} — ${a.url}`));
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # Upload Attachments
+
+  Adds files to **today's** Day Report. Pick the file(s) in the `files` field (add the field
+  more than once for several files).
+
+  ## Rules
+  - Field name `files` — up to **5 per upload**, **10 per report** in total.
+  - Max size per file: `MAX_FILE_SIZE_MB` (default 10 MB).
+  - Today only, and the report must be a Draft (a Submitted report: withdraw it first).
+  - No report yet → a Draft is created to hold the files.
+
+  ## Response
+  `{ "attachments": [ { "url": "/api/files/<uuid>", "name": "screenshot.png" } ] }` — the full list.
+  The index of each file in this list is used by **Remove Attachment**.
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `No files uploaded.` · `A report can have at most 10 attachments.` · `Upload at most 5 files at a time.` · file type not allowed · day closed |
+  | 409 | `This report is submitted. Withdraw it first to make changes.` |
+  | 413 | `File too large. Max size is 10 MB.` |
+}

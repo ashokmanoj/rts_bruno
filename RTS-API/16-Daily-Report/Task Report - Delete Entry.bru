@@ -1,0 +1,55 @@
+meta {
+  name: Task Report - Delete Entry
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/daily-reports/me/task-entries/{{taskLogId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  if (!bru.getVar("taskLogId")) throw new Error("Run 'Task Report - Add Entry' first (it sets {{taskLogId}}).");
+}
+
+script:post-response {
+  if (res.status === 200) console.log(res.body.removed ? `✅ Removed from Day Report ${res.body.reportDate}` : "ℹ️ No Day Report entry for this report — nothing to remove");
+  else console.log("❌", res.status, res.body.error);
+}
+
+tests {
+  test("entry removed (or already gone)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property("removed");
+  });
+}
+
+docs {
+  # Task Report - Delete Entry
+
+  Called by **My Tasks** when a task report is deleted (**Report history → Delete**) or a
+  one-time task is **re-opened** (which drops its last report). Removes the matching Day Report
+  entry and recounts the report's `totalMinutes`. The Day Report itself stays, even if it is
+  now empty.
+
+  Deleting a whole task in My Tasks does **not** call this — the work was done, so its
+  entries stay in the Day Report.
+
+  ## Response
+  | Body | When |
+  |---|---|
+  | `{ "removed": true, "reportDate": "2026-12-07" }` | Entry found and removed |
+  | `{ "removed": false }` | No entry for this id (never synced, or already removed) |
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `Invalid report id.` |
+  | 409 | The entry's day is closed — `The Day Report for <date> is closed — the change was saved in My Tasks only.` |
+}

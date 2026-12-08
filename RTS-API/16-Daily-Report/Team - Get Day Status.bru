@@ -28,7 +28,7 @@ script:pre-request {
 script:post-response {
   if (res.status === 200) {
     const s = res.body.summary;
-    console.log(`✅ ${res.body.date}: ${s.submitted}/${s.total} submitted · ${s.drafts} in draft · ${s.missing} missing · ${s.blockers} with blockers`);
+    console.log(`✅ ${res.body.date}: ${s.submitted}/${s.total} submitted · ${s.drafts} in draft · ${s.missing} missed · ${s.blockers} with blockers`);
     res.body.rows.forEach(r => console.log(`   ${r.empId} ${r.name} — ${r.status}${r.rating != null ? ` · effectiveness ${r.rating}/10` : ""}${r.hasBlockers ? " · blockers" : ""}`));
   } else {
     console.log("❌", res.status, res.body.error);
@@ -59,7 +59,7 @@ docs {
   | `date` | `YYYY-MM-DD`, default today. Not before the start date (27 Nov 2026) → otherwise `400` "Day reports start from …" |
   | `dept` | Filter by department |
   | `search` | Name or Emp ID |
-  | `status` | `Submitted`, `Draft`, `Missing`, `Not Started`, `Off` |
+  | `status` | `Submitted`, `Draft`, `Missed`, `Not Started`, `Off` (the old name `Missing` still works and means `Missed`) |
 
   ## Response
   ```json
@@ -78,6 +78,8 @@ docs {
   ```
   - `rows` are sorted **A–Z by employee name** (case-insensitive; Emp ID breaks ties) — also when filtered by `status`.
   - A draft with tasks is submitted automatically after 11:59 PM → `Submitted` with `autoSubmitted: true`.
-    An empty draft left on a closed day counts as `Missing`.
+    An empty draft left on a closed day counts as `Missed`.
+  - `Missed` = a past working day with no submitted report (was called `Missing` before).
+    The count stays in `summary.missing`.
   - `Not Started` = today, no report yet. `Off` = non-working day.
 }

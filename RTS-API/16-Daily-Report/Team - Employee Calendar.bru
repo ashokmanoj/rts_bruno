@@ -31,7 +31,7 @@ script:post-response {
   if (res.status === 200) {
     const s = res.body.stats;
     const before = res.body.days.filter(d => d.beforeStart).length;
-    console.log(`✅ ${res.body.month}/${res.body.year}: ${s.submitted}/${s.workingDays} days · ${s.compliance}% · effectiveness ${s.avgRating ?? "-"} · streak ${s.streak} · missing ${s.missing}${before ? ` · ${before} day(s) before ${res.body.startDate} not tracked` : ""}`);
+    console.log(`✅ ${res.body.month}/${res.body.year}: ${s.submitted}/${s.workingDays} days · ${s.compliance}% · effectiveness ${s.avgRating ?? "-"} · streak ${s.streak} · missed ${s.missing}${before ? ` · ${before} day(s) before ${res.body.startDate} not tracked` : ""}`);
   } else {
     console.log("❌", res.status, res.body.error);
   }
@@ -56,8 +56,8 @@ docs {
   report drawer). For the employee's **HOD**, **SuperUser** or **Admin** only —
   `empId` is required.
 
-  Employees cannot see their own calendar (no history): calling it without `empId`,
-  or with your own `empId`, returns `403`.
+  Employees cannot use this for their own calendar: calling it without `empId`, or with
+  your own `empId`, returns `403`. Their own past reports are under **Get My History**.
 
   ## Query
   | Param | Notes |
@@ -67,7 +67,7 @@ docs {
   | `empId` | **Required** — the employee to look at |
 
   Days before the start date (27 Nov 2026) come back with `beforeStart: true` and no report — they are
-  not counted (not missing, not in compliance or streak). The response also includes `startDate`.
+  not counted (not missed, not in compliance or streak). The response also includes `startDate`.
 
   ## Response
   ```json

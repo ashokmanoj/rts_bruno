@@ -1,0 +1,49 @@
+meta {
+  name: Task Report - Closed Day (409)
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{baseUrl}}/daily-reports/me/task-entries/bruno-validation-closed-{{runId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "session": "second",
+    "taskTitle": "Prepare monthly MIS report",
+    "workDone": "Collected the sales sheets",
+    "outcome": "Report shared with MD",
+    "minutes": 30,
+    "completedAt": "{{yesterdayIso}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("runId", Date.now().toString(36));
+  bru.setVar("yesterdayIso", new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+}
+
+tests {
+  test("rejected — that day's report is closed", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body.error).to.contain("is closed");
+  });
+}
+
+docs {
+  # Task Report - Closed Day (409)
+
+  Negative check: a new task report dated on a closed day (here: yesterday) is not added
+  to the Day Report.
+
+  Expected: `409` — `The Day Report for <date> is closed — the change was saved in My Tasks only.`
+
+  With `DAILY_REPORT_BACKDATE_DAYS` > 0 yesterday is still open and this returns `200` instead.
+}

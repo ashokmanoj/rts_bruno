@@ -33,7 +33,7 @@ script:post-response {
   if (res.status === 200) {
     const s = res.body.summary, e = res.body.employee;
     console.log(`✅ ${e.name} (${e.empId}) · ${res.body.from} → ${res.body.to}`);
-    console.log(`   Compliance ${s.compliance ?? "-"}% · submitted ${s.submitted}/${s.workingDays} working days · missing ${s.missing}`);
+    console.log(`   Compliance ${s.compliance ?? "-"}% · submitted ${s.submitted}/${s.workingDays} working days · missed ${s.missing}`);
     console.log(`   Avg rating ${s.avgRating ?? "-"}/10 (best ${s.highestRating ?? "-"}, lowest ${s.lowestRating ?? "-"}) · ${s.totalTasks} tasks · blockers on ${s.blockerDays} day(s)`);
     if (res.body.reports[0]) bru.setVar("dailyReportId", res.body.reports[0].id);
   } else {
@@ -94,9 +94,10 @@ docs {
   ```
 
   - `days` — every date in the range, newest first. `status`: `Submitted`, `Draft` (today,
-    not yet submitted), `Not Started` (today, nothing yet), `Missing` (working day without a
+    not yet submitted), `Not Started` (today, nothing yet), `Missed` (working day without a
     submitted report — a saved draft with tasks is auto-submitted after 11:59 PM, so only an
-    empty draft counts as missing), `Off` (Sunday, 2nd / 4th Saturday, holiday).
+    empty draft counts as missed; was called `Missing` before), `Off` (Sunday, 2nd / 4th Saturday, holiday).
+    The count of missed days is `summary.missing`.
     `autoSubmitted: true` marks a day that was submitted automatically.
   - `compliance` — submitted ÷ working days, in %. Today is left out of the base until it is submitted.
   - `reports` — the full reports (with tasks) in the range, newest first.

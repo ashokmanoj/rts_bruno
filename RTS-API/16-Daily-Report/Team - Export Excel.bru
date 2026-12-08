@@ -52,11 +52,13 @@ docs {
   | `dept` | Optional department filter |
   | `empId` | Optional single employee |
 
-  `scope=me` (export my own reports) is **refused with 403** — employees have no history.
+  `scope=me` (export my own reports) is **refused with 403** — employees view their last one
+  month on screen only (**Get My History**), there is no own export.
 
   ## Sheets
   - **Reports** — Date, Emp ID, Name, Dept, Type, Status, Tasks, Effectiveness (0-10), Late, Auto-submitted, Blockers, Submitted At
-  - **Task Entries** — Date, Emp ID, Name, Dept, Slot, Task, Details
+  - **Task Entries** — Date, Emp ID, Name, Dept, Slot, Task, Details, From (`Day Report` / `My Tasks`),
+    Task ID, Task Head, Task Note, Outcome, Time (mins) — filled for My Tasks task reports
 
   Rows are ordered by date, then **A–Z by employee name** within each date.
 

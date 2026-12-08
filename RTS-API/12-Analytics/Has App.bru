@@ -1,0 +1,37 @@
+meta {
+  name: Has App
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/analytics/has-app
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ hasApp: ${res.body.hasApp}`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Has App
+
+  Has the logged-in user ever used the **mobile app** (any app session recorded by
+  **Ping (Record Active User)** from the app)?
+
+  The web page uses it to hide the "App available — install it" prompt once the user has the app.
+
+  ## Response
+  `{ "hasApp": true }`
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 401 | Not logged in / invalid token |
+}
