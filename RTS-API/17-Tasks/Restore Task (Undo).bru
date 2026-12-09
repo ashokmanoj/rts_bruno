@@ -1,0 +1,37 @@
+meta {
+  name: Restore Task (Undo)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/todos/tasks/restore
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "id": "{{todoTaskId}}",
+    "listId": "tasks",
+    "title": "Restored task",
+    "type": "once",
+    "priority": "none",
+    "logs": []
+  }
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ Restored ${res.body.code || ""} ${res.body.title}`); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Restore Task (Undo)
+
+  **Undo** after a delete — the page sends back the whole task object it had (same id, code,
+  reports). If the task still exists it is returned unchanged; if its head is gone it goes to **General**.
+}

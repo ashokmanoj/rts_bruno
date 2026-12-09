@@ -1,0 +1,55 @@
+meta {
+  name: Get All
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/todos
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const b = res.body;
+    console.log(`✅ ${b.lists.length} head(s) · ${b.tasks.length} task(s)`);
+    b.lists.forEach(l => console.log(`   ${l.code} ${l.emoji} ${l.name} [${l.id}]`));
+    const t = b.tasks.find(x => !x.completed);
+    if (t) { bru.setVar("todoTaskId", t.id); console.log(`   → todoTaskId = ${t.id} (${t.code} ${t.title})`); }
+  } else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Get All
+
+  Everything My Tasks shows: task heads, tasks (with their reports) and view preferences.
+  Personal — every user sees only their own. The first call creates the default head
+  **General** (`id: "tasks"`, `TH-0001`, `system: true`).
+
+  ## Response
+  ```json
+  {
+    "lists": [ { "id": "tasks", "code": "TH-0001", "name": "General", "emoji": "🏠", "color": "indigo", "order": 0, "system": true, "createdAt": "…" } ],
+    "tasks": [
+      {
+        "id": "3f2c…", "code": "TH-0002-01", "listId": "8a1d…", "title": "Collect data", "type": "periodic",
+        "repeat": "monthly", "repeatOn": { "day": 15 }, "dueDate": "2026-12-15", "priority": "high",
+        "important": false, "myDayDate": null, "notes": "", "completed": false, "completedAt": null,
+        "dueTime": null, "reminder": null, "reminderFired": false, "steps": [], "tags": [], "ticketRef": null, "order": -2,
+        "logs": [ { "id": "9b7e…", "completedAt": "…", "dueDate": "2026-11-15", "session": "first", "workDone": "…", "outcome": "…", "minutes": 90 } ],
+        "createdAt": "…", "updatedAt": "…"
+      }
+    ],
+    "prefs": { "view": "myday" }
+  }
+  ```
+  - `important` = **Pinned** · `myDayDate` = in **Day Task** on that date · dates are `YYYY-MM-DD` (IST).
+  - Periodic tasks never complete — each report is added to `logs` and `dueDate` moves on.
+
+  Sets `{{todoTaskId}}` to the first open task.
+}

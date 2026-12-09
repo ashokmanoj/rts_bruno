@@ -1,0 +1,26 @@
+meta {
+  name: Get Summary (Badge)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/todos/summary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ ${res.body.dueCount} task(s) due today or overdue`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Get Summary (Badge)
+
+  `{ "dueCount": 3 }` — open tasks due today or overdue (IST). Shown on the **My Tasks** tab.
+}

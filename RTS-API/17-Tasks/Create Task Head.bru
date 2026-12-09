@@ -1,0 +1,42 @@
+meta {
+  name: Create Task Head
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/todos/lists
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Monthly MIS Report",
+    "emoji": "📊",
+    "color": "teal"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) { bru.setVar("todoHeadId", res.body.id); console.log(`✅ ${res.body.code} ${res.body.name} → todoHeadId`); }
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Create Task Head
+
+  New head with the next ID (`TH-0002`, …). Usually heads are made by **Create Tasks (Batch)**.
+
+  | Field | Notes |
+  |---|---|
+  | `name` | Required, max 100 |
+  | `emoji` | Optional (default 📋) |
+  | `color` | indigo, violet, sky, teal, emerald, amber, rose, slate … (lower-case word) |
+
+  Sets `{{todoHeadId}}`. Max 500 heads per user.
+}

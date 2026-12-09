@@ -1,0 +1,85 @@
+meta {
+  name: Import From Browser
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/todos/import
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "lists": [
+      {
+        "id": "tasks",
+        "code": "TH-0001",
+        "name": "General"
+      },
+      {
+        "id": "bruno-head-1",
+        "code": "TH-0002",
+        "name": "Imported head",
+        "emoji": "🧪",
+        "color": "rose"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "bruno-task-1",
+        "code": "TH-0002-01",
+        "listId": "bruno-head-1",
+        "title": "Imported weekly task",
+        "type": "periodic",
+        "repeat": "weekly",
+        "repeatOn": {
+          "weekdays": [
+            1
+          ]
+        },
+        "dueDate": "2026-12-14",
+        "logs": [
+          {
+            "id": "bruno-log-1",
+            "completedAt": "2026-12-07T05:00:00.000Z",
+            "session": "first",
+            "workDone": "Did it",
+            "outcome": "OK",
+            "minutes": 20
+          }
+        ]
+      }
+    ],
+    "prefs": {
+      "view": "myday"
+    }
+  }
+}
+
+script:post-response {
+  if (res.status === 200) console.log("✅ Imported", JSON.stringify(res.body.imported)); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Import From Browser
+
+  One-time copy of what a browser saved before the backend existed (localStorage
+  `rts_todo_v1_<empId>`) — the web page sends it automatically the first time it loads
+  My Tasks, then keeps the browser copy as `rts_todo_backup_v1_<empId>`.
+
+  Body: `{ lists, tasks, prefs }` in the same shapes as **Get All**.
+
+  - **Merges** — heads / tasks / reports already on the server (same id) are skipped, so
+    sending it again (or from a second device) never duplicates anything.
+  - A head / task ID (`TH-…`) already used on the server by something else gets the next free one.
+  - A task whose head is missing goes to **General**. Prefs are only set if none are saved yet.
+  - Up to 500 heads, 5000 tasks; body up to 5 MB.
+
+  Response: `{ "imported": { "heads": 1, "tasks": 1, "reports": 1 }, ...same as Get All }` — run twice → all 0.
+}

@@ -38,7 +38,10 @@ docs {
   ## Who can raise it
   - The **requestor** (ticket owner), or
   - an approver who already passed the ticket on — the requestor's **RM** once RM approved,
-    the requestor's **HOD** once HOD approved.
+    the requestor's **HOD** once HOD approved (GN route: Management, when it took that step).
+  - Not the current holder — they close the ticket directly instead.
+  - Clients can check `closeRequestRaisers` on the ticket (from **Get Request by ID**) to decide
+    whether to show the button to a non-owner.
 
   ## Who decides (the "holder")
   requestor's RM → requestor's HOD (once RM approved) → assigned dept RM / HOD / DeptHOD

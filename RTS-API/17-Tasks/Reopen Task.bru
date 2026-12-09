@@ -1,0 +1,31 @@
+meta {
+  name: Reopen Task
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}/reopen
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {}
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ Re-opened ${res.body.code} — ${res.body.logs.length} report(s) left`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Reopen Task
+
+  Un-tick a completed one-time task: `completed: false` and its **last report is removed**.
+  Returns the task.
+}

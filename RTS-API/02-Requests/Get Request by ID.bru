@@ -84,7 +84,26 @@ docs {
   | `isDirectAssign`   | `true` when requestor explicitly picked a person in Add Request; only that person + admins see it |
   | `chatMessages`     | Array of chat/approval/system messages                                      |
   | `closeData`        | Resolution note + file (null if not yet closed)                             |
-  
+  | `closeRequest`     | "Request to Close" state, or null if never asked — see below                |
+  | `closeRequestHolder` | Open tickets: who a new close request would go to now `{ stage, roles, dept, empId, label }` (null when closed) |
+  | `closeRequestRaisers` | Open tickets: approvers who passed it on and may also raise a close request (requestor's RM once RM approved, HOD once HOD approved), same shape as the holder. `[]` when closed |
+
+  ## `closeRequest` object
+  | Field          | Description                                                               |
+  |----------------|---------------------------------------------------------------------------|
+  | `status`       | `"Pending"` / `"Accepted"` / `"Rejected"`                                 |
+  | `reason`       | Why it was asked                                                          |
+  | `requestedAt`  | When it was asked (display string)                                        |
+  | `byEmpId`      | empId of who asked — the requestor, or an approver                        |
+  | `by`           | `"Name (Requestor)"` or `"Name (Dept - Role)"` (null on older rows)        |
+  | `actionBy`     | `"Name (Dept - Role)"` of the holder who accepted / rejected              |
+  | `actionAt`     | When it was accepted / rejected                                           |
+  | `rejectReason` | Holder's reason when rejected                                             |
+  | `holder`       | Only while `"Pending"`: who must accept / reject now `{ stage, roles, dept, empId, label }` |
+
+  A user matches a holder / raiser entry when `role` is in `roles`, and `dept` / `empId` match when they are set.
+  Close-request pushes use `type: "close_request"` with the same `requestId` / `url` deep link fields.
+
   ## Error responses
   | Status | Reason                              |
   |--------|-------------------------------------|

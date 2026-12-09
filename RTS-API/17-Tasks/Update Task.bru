@@ -1,0 +1,50 @@
+meta {
+  name: Update Task
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "Collect data from all departments (v2)",
+    "priority": "medium",
+    "notes": "Use the new MIS template.",
+    "important": true
+  }
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ ${res.body.code} ${res.body.title} · ${res.body.priority} · pinned ${res.body.important}`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Update Task
+
+  The **Update task** button (and the pin / Day Task / drag-to-head actions). Send only what changed.
+
+  | Field | Notes |
+  |---|---|
+  | `title` | Not empty, max 500 |
+  | `type` | `periodic` / `once` — to once clears repeat; to periodic gets a due date if it has none |
+  | `repeat`, `repeatOn` | As in **Create Tasks (Batch)** (rule is cleaned, e.g. weekdays sorted) |
+  | `priority` | none / low / medium / high |
+  | `notes` | Max 5000 |
+  | `important` | Pinned |
+  | `myDayDate`, `dueDate` | `YYYY-MM-DD` or null |
+  | `listId` | Move to another head (must be yours) |
+  | `completed` | Only `false` (re-open). Completing needs a report → **Complete Task (Report)** |
+  | `dueTime` `HH:MM`, `reminder` `YYYY-MM-DDTHH:MM`, `reminderFired`, `steps`, `tags`, `ticketRef`, `order` | Optional |
+
+  Returns the task. `400` on a bad value, `404` not found.
+}

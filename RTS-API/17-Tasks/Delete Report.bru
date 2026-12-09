@@ -1,0 +1,27 @@
+meta {
+  name: Delete Report
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}/logs/{{todoLogId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ Report deleted — ${res.body.logs.length} left · completed ${res.body.completed}`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Delete Report
+
+  **Report history → Delete**. A completed one-time task left with no report is re-opened.
+  Returns the task. The page then removes the Day Report entry (**Task Report - Delete Entry**).
+}

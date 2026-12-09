@@ -1,0 +1,36 @@
+meta {
+  name: Save Preferences
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{baseUrl}}/todos/prefs
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "view": "myday",
+    "showCompleted": {
+      "myday": true,
+      "all": false
+    }
+  }
+}
+
+script:post-response {
+  if (res.status === 200) console.log("✅ Saved", JSON.stringify(res.body)); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Save Preferences
+
+  The page's view settings — any JSON object (max ~20 KB), e.g. `view` (last opened view:
+  `myday` · `important` · `all` · a head id) and `showCompleted` per view. Returns the saved object.
+}

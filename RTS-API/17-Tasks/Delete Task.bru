@@ -1,0 +1,26 @@
+meta {
+  name: Delete Task
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) console.log("✅ Task deleted (its reports too)"); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Delete Task
+
+  Deletes the task and its reports. Entries it already put in the **Day Report** stay there
+  (the work was done). The web page offers **Undo** → **Restore Task**.
+}

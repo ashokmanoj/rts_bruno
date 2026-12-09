@@ -1,0 +1,53 @@
+meta {
+  name: Complete Task (Report)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}/complete
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "session": "first",
+    "workDone": "Collected the sales sheets from 4 branches",
+    "outcome": "Shared with MD; 2 branches pending",
+    "minutes": 90
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const t = res.body, log = t.logs[t.logs.length - 1];
+    bru.setVar("todoLogId", log.id);
+    console.log(t.completed ? `✅ Completed ${t.code}` : `✅ Report saved — next due ${t.dueDate}`);
+    console.log(`   todoLogId = ${log.id} — send it to Day Report: PUT /daily-reports/me/task-entries/${log.id}`);
+  } else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Complete Task (Report)
+
+  The **Task report** popup.
+
+  | Field | Notes |
+  |---|---|
+  | `session` | **Required** — `"first"` (First Half, pre-lunch) or `"second"` (Second Half, post-lunch) |
+  | `workDone` | **Required** — what was done (max 3000) |
+  | `outcome` | **Required** (max 3000) |
+  | `minutes` | Optional, 0–1440 |
+
+  - **Periodic** → stays open; the report is added to `logs`; `dueDate` moves to the next
+    occurrence **after today** (missed ones are skipped); reminder moves with it; steps reset; leaves Day Task.
+  - **Once** → `completed: true`. Completing it again → `409`.
+
+  The web page then adds the report to the **Day Report** with
+  **16-Daily-Report / Task Report - Add Entry** (`:logId` = the new log's id). Sets `{{todoLogId}}`.
+}

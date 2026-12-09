@@ -1,0 +1,25 @@
+meta {
+  name: Clear Completed
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/todos/tasks/completed
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) console.log(`✅ ${res.body.deleted} completed task(s) deleted`); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Clear Completed
+
+  Deletes all completed tasks — add `?listId=<head id>` for one head only. `{ "deleted": 4 }`
+}

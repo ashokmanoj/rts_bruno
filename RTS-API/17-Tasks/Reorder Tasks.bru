@@ -1,0 +1,34 @@
+meta {
+  name: Reorder Tasks
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/todos/tasks/order
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "ids": [
+      "{{todoTaskId}}"
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 200) console.log("✅ Order saved"); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Reorder Tasks
+
+  Drag to reorder: `{ "ids": [ … ] }` in the new order (position = index). Ids that are not
+  yours are ignored. `{ "success": true }`
+}

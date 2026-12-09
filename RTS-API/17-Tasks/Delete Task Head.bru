@@ -1,0 +1,26 @@
+meta {
+  name: Delete Task Head
+  type: http
+  seq: 16
+}
+
+delete {
+  url: {{baseUrl}}/todos/lists/{{todoHeadId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) console.log("✅ Task head deleted (with its tasks)"); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Delete Task Head
+
+  Deletes the head **and all its tasks and reports**. The default head (General, `id: "tasks"`)
+  can't be deleted → `400`.
+}
