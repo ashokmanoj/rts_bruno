@@ -1,11 +1,11 @@
 meta {
   name: Delete Task
   type: http
-  seq: 13
+  seq: 5
 }
 
 delete {
-  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}
+  url: {{baseUrl}}/tasks/{{todoTaskId}}
   body: none
   auth: bearer
 }

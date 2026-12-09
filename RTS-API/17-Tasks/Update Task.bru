@@ -1,11 +1,11 @@
 meta {
   name: Update Task
   type: http
-  seq: 6
+  seq: 3
 }
 
 patch {
-  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}
+  url: {{baseUrl}}/tasks/{{todoTaskId}}
   body: json
   auth: bearer
 }
@@ -37,12 +37,13 @@ docs {
   |---|---|
   | `title` | Not empty, max 500 |
   | `type` | `periodic` / `once` — to once clears repeat; to periodic gets a due date if it has none |
-  | `repeat`, `repeatOn` | As in **Create Tasks (Batch)** (rule is cleaned, e.g. weekdays sorted) |
+  | `repeat`, `repeatOn` | As in **Create Task** (rule is cleaned, e.g. weekdays sorted) |
   | `priority` | none / low / medium / high |
   | `notes` | Max 5000 |
   | `important` | Pinned |
   | `myDayDate`, `dueDate` | `YYYY-MM-DD` or null |
-  | `listId` | Move to another head (must be yours) |
+  | `head` | Move to another head — `{ "name", "emoji", "color" }` (created if it doesn't exist) or `{ "id" }`, same as **Create Task** |
+  | `headName` / `headId` | Short forms of the same |
   | `completed` | Only `false` (re-open). Completing needs a report → **Complete Task (Report)** |
   | `dueTime` `HH:MM`, `reminder` `YYYY-MM-DDTHH:MM`, `reminderFired`, `steps`, `tags`, `ticketRef`, `order` | Optional |
 

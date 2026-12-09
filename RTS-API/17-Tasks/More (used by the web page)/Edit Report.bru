@@ -1,11 +1,11 @@
 meta {
   name: Edit Report
   type: http
-  seq: 8
+  seq: 2
 }
 
 patch {
-  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}/logs/{{todoLogId}}
+  url: {{baseUrl}}/tasks/{{todoTaskId}}/logs/{{todoLogId}}
   body: json
   auth: bearer
 }

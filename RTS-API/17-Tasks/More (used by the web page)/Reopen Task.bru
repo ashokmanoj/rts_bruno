@@ -1,11 +1,11 @@
 meta {
   name: Reopen Task
   type: http
-  seq: 10
+  seq: 4
 }
 
 post {
-  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}/reopen
+  url: {{baseUrl}}/tasks/{{todoTaskId}}/reopen
   body: json
   auth: bearer
 }

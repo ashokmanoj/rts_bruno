@@ -1,11 +1,11 @@
 meta {
   name: Delete Report
   type: http
-  seq: 9
+  seq: 3
 }
 
 delete {
-  url: {{baseUrl}}/todos/tasks/{{todoTaskId}}/logs/{{todoLogId}}
+  url: {{baseUrl}}/tasks/{{todoTaskId}}/logs/{{todoLogId}}
   body: none
   auth: bearer
 }

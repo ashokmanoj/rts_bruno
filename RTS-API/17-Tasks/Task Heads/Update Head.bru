@@ -1,11 +1,11 @@
 meta {
-  name: Update Task Head
+  name: Update Head
   type: http
-  seq: 4
+  seq: 2
 }
 
 patch {
-  url: {{baseUrl}}/todos/lists/{{todoHeadId}}
+  url: {{baseUrl}}/tasks/heads/{{todoHeadId}}
   body: json
   auth: bearer
 }
@@ -28,7 +28,7 @@ script:post-response {
 }
 
 docs {
-  # Update Task Head
+  # Update Head
 
   Change `name`, `emoji`, `color` or `order`. The head ID (`TH-…`) never changes.
   `404` when the head is not yours / does not exist.

@@ -1,11 +1,11 @@
 meta {
-  name: Delete Task Head
+  name: Delete Head
   type: http
-  seq: 16
+  seq: 3
 }
 
 delete {
-  url: {{baseUrl}}/todos/lists/{{todoHeadId}}
+  url: {{baseUrl}}/tasks/heads/{{todoHeadId}}
   body: none
   auth: bearer
 }
@@ -19,7 +19,7 @@ script:post-response {
 }
 
 docs {
-  # Delete Task Head
+  # Delete Head
 
   Deletes the head **and all its tasks and reports**. The default head (General, `id: "tasks"`)
   can't be deleted → `400`.

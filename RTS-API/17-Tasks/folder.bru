@@ -6,8 +6,16 @@ meta {
 docs {
   # My Tasks
 
-  Personal task manager — task heads, periodic / once tasks, task reports. Every user sees only
-  their own data. Run **Get All** or **Create Tasks (Batch)** first — they set {{todoTaskId}};
-  **Create Task Head** sets {{todoHeadId}}; **Complete Task (Report)** sets {{todoLogId}}.
+  Personal tasks — every user sees only their own. The 5 main calls:
+
+  | Request | What it does |
+  |---|---|
+  | **Get Tasks** | List all heads and tasks |
+  | **Create Task** | Task head on top + its tasks below — the head is created if new |
+  | **Update Task** | Change title, priority, once / periodic, notes, head … |
+  | **Complete Task (Report)** | Submit the task report (First / Second Half) |
+  | **Delete Task** | Delete a task |
+
+  Run **Create Task** (or **Get Tasks**) first — it sets {{todoTaskId}} for the others.
   Task reports also go to the Day Report — see 16-Daily-Report / Task Report - Add Entry.
 }

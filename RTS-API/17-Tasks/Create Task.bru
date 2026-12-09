@@ -1,0 +1,113 @@
+meta {
+  name: Create Task
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/tasks
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "head": {
+      "name": "Monthly MIS",
+      "emoji": "📊",
+      "color": "teal"
+    },
+    "tasks": [
+      {
+        "title": "Prepare monthly MIS report",
+        "type": "periodic",
+        "repeat": "monthly",
+        "repeatOn": {
+          "day": 5
+        },
+        "priority": "high",
+        "notes": "Use the new MIS template"
+      },
+      {
+        "title": "Share the MIS report with MD",
+        "type": "once",
+        "priority": "medium"
+      }
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const b = res.body;
+    bru.setVar("todoHeadId", b.head.id); bru.setVar("todoTaskId", b.tasks[0].id);
+    console.log(`✅ Head ${b.head.code} ${b.head.emoji} ${b.head.name} — ${b.headCreated ? "NEW head created" : "existing head used"}`);
+    b.tasks.forEach(t => console.log(`   ${t.code} ${t.title} · ${t.type}${t.repeat ? " " + t.repeat : ""} · ${t.priority} · due ${t.dueDate || "—"}`));
+    console.log(`   todoHeadId = ${b.head.id} · todoTaskId = ${b.tasks[0].id}`);
+  } else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Create Task
+
+  Create tasks **under a task head**: the head goes on top, its tasks below.
+  If the head is new it is created in the same call.
+
+  ```json
+  {
+    "head": { "name": "Monthly MIS", "emoji": "📊", "color": "teal" },
+    "tasks": [
+      { "title": "Prepare monthly MIS report", "type": "periodic", "repeat": "monthly", "repeatOn": { "day": 5 }, "priority": "high", "notes": "Use the new MIS template" },
+      { "title": "Share the MIS report with MD", "type": "once", "priority": "medium" }
+    ]
+  }
+  ```
+
+  ## head
+  | `head` | What happens |
+  |---|---|
+  | `{ "name": "Monthly MIS", "emoji": "📊", "color": "teal" }` | Uses the head with that name (any case). **If there is none, it is created** with this emoji and colour |
+  | `{ "id": "…" }` | Uses an existing head by its id |
+  | `"Monthly MIS"` | Short form — same as `{ "name": "Monthly MIS" }` |
+  | left out | **General** (the default head) |
+
+  - `emoji` optional (default 📋) · `color` optional: indigo (default), violet, sky, teal, emerald, amber, rose, slate …
+  - An existing head is never changed — emoji / colour only apply to a new head.
+
+  ## tasks (1–50)
+  | Field | Required | Notes |
+  |---|---|---|
+  | `title` | ✅ | Max 500 |
+  | `type` | | `"once"` (default) or `"periodic"` |
+  | `repeat` | periodic ✅ | `daily` · `weekly` · `monthly` · `yearly` |
+  | `repeatOn` | | weekly `{ "weekdays": [1,4] }` (0 = Sun) · monthly `{ "day": 5 }` · yearly `{ "month": 3, "day": 31 }` (month 0 = Jan). Left out → taken from today |
+  | `priority` | | `none` (default) · `low` · `medium` · `high` |
+  | `notes` | | Max 5000 |
+  | `important` | | `true` = pinned |
+  | `myDayDate` | | `YYYY-MM-DD` — also show it in Day Task on that date |
+  | `dueDate` | | Periodic: start date (default today) |
+
+  - A once task ignores `repeat` / `repeatOn`.
+  - **All or nothing** — if any task is invalid, nothing is saved (no head, no tasks).
+  - Only one task? `"tasks": [ { … } ]` with one item.
+
+  ## Response
+  ```json
+  {
+    "head": { "id": "…", "code": "TH-0002", "name": "Monthly MIS", "emoji": "📊", "color": "teal", … },
+    "headCreated": true,
+    "tasks": [ { "id": "…", "code": "TH-0002-01", "title": "Prepare monthly MIS report", "dueDate": "2027-01-05", … }, … ]
+  }
+  ```
+  - `headCreated` — `true` when a new head was made, `false` when an existing one was used.
+  - Task IDs follow the head: `TH-0002-01`, `TH-0002-02`, … (continuing after the head's existing tasks).
+  - Each task has the same shape as in **Get Tasks**.
+
+  Errors (`400`): "Add at least one task." · "Task 2 ("…"): choose how often it repeats." · "Task title can't be empty." ·
+  "Invalid colour." · `404` head id not found.
+  Sets `{{todoHeadId}}` and `{{todoTaskId}}` (first task).
+}

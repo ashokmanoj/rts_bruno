@@ -1,11 +1,11 @@
 meta {
-  name: Get All
+  name: Get Tasks
   type: http
   seq: 1
 }
 
 get {
-  url: {{baseUrl}}/todos
+  url: {{baseUrl}}/tasks
   body: none
   auth: bearer
 }
@@ -25,7 +25,7 @@ script:post-response {
 }
 
 docs {
-  # Get All
+  # Get Tasks
 
   Everything My Tasks shows: task heads, tasks (with their reports) and view preferences.
   Personal — every user sees only their own. The first call creates the default head
