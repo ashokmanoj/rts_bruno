@@ -99,11 +99,14 @@ docs {
   curl -X PATCH http://<host>/api/requests/<id>/edit \
     -H "Authorization: Bearer <token>" \
     -F "purpose=Updated title" \
-    -F 'removeFileUrls=["/uploads/old-report.pdf"]' \
-    -F "files=@/path/to/new-report.pdf"
+    -F 'removeFileUrls=["https://tele-rts-files.blr1.cdn.digitaloceanspaces.com/uploads/2026-12/<uuid>.pdf"]' \
+    -F "files=@/path/to/new-report.pdf;type=application/pdf"
   ```
   JSON body (no files) works for field-only edits and removals, e.g.
-  `{ "removeFileUrls": ["/uploads/old-report.pdf"] }`.
+  `{ "removeFileUrls": ["https://tele-rts-files.blr1.cdn.digitaloceanspaces.com/uploads/2026-12/<uuid>.pdf"] }`.
+  Send each URL **exactly** as it appears in `fileUrls`. Don't send just the file name or a rewritten URL,
+  or it won't match.
+  New files go to the DigitalOcean Spaces bucket (allowed types: see **Send File Attachment**).
   Removed files are dropped from the request only; the stored file itself is not deleted.
 
   ## Errors

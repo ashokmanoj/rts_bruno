@@ -57,7 +57,7 @@ docs {
   | Field | Type   | Description                              |
   |-------|--------|------------------------------------------|
   | note  | string | Resolution note shown in the system card |
-  | files | File   | Resolution documents/photos (optional, up to 10) |
+  | files | File   | Resolution documents/photos (optional, up to 10). Stored in the DigitalOcean Spaces bucket — the close ticket's `fileUrls` are full public URLs (load as-is). Allowed types: see **Send File Attachment** |
   | closeThread | "true" | Thread tickets only — also close every other open ticket linked in the same thread (disabled by default; enable to test) |
 
   ## closeThread=true

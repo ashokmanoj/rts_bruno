@@ -1,0 +1,30 @@
+meta {
+  name: Admin - Create Company
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/admin/companies
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "name": "New Company" }
+}
+
+docs {
+  # Admin - Create Company
+
+  Adds a company to the Company dropdown.
+  Requires: SuperUser / Admin / Management / HR DeptHOD
+
+  ## Errors
+  - **400** — name missing
+  - **409** — a company with that name already exists
+}

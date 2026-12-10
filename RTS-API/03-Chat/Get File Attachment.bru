@@ -11,25 +11,49 @@ get {
 }
 
 docs {
-  # Get File Attachment
+  # Get File Attachment (old files only)
 
-  Serves an uploaded file (image, PDF, audio, etc.) by filename.
-  No authentication required — intentional, since filenames are random timestamps
-  and cannot be guessed, and auth tokens cannot be included in `<img src>` or `<audio src>` tags.
+  ## ⚠️ Read this first: how to show any attachment
+  Every file field the API returns is a **full URL. Load it exactly as it is returned**:
+  `fileUrl`, `fileUrls[]`, `voiceUrl` (chat and requests), close-ticket `fileUrls[]`, Day Report
+  `attachments[].url`.
+
+  - Put it straight into the image widget, audio player, PDF viewer or download.
+  - Do **not** cut out the file name, do **not** add `baseUrl` in front, and send **no** auth header.
+
+  There are two kinds of URL:
+
+  | Uploaded | URL looks like | Served by |
+  |---|---|---|
+  | From 9 Dec 2026 | `https://tele-rts-files.blr1.cdn.digitaloceanspaces.com/uploads/2026-12/<uuid>.jpeg` | DigitalOcean Spaces CDN (public, no auth) |
+  | Before that | `https://telerts.com/api/files/<uuid>` | this endpoint |
+
+  Old URLs may have been saved with a LAN address (for example `http://192.168.x.x:5000/api/files/<uuid>`).
+  If a URL contains `/api/files/`, replace everything before `/api/files/` with your API server's origin.
+  The web app does the same. Leave every other URL unchanged.
+
+  ```js
+  // Same logic as the web app (utils/security.js → resolveFileUrl)
+  function fileSrc(url, apiOrigin) {            // apiOrigin e.g. "https://telerts.com"
+    if (!url) return null;
+    const i = url.indexOf("/api/files/");
+    return i >= 0 ? apiOrigin + url.slice(i) : url;   // bucket URLs are used as-is
+  }
+  ```
 
   ## Endpoint
-  `GET /api/files/:filename`
+  `GET /api/files/:filename` — no authentication (`<img src>` / `<audio src>` cannot send a token).
 
-  Replace `:filename` with the value from any `fileUrl` field returned by the chat or request APIs.
-  The `fileUrl` from the API is typically already a full URL — strip the host/path prefix to get just the filename.
-
-  ## Auth
-  None required.
+  | `:filename` | What happens |
+  |---|---|
+  | `<uuid>` (no extension) | File stored in the database (old uploads), returned directly |
+  | `<uuid>.<ext>` | Bucket file → **302 redirect** to its bucket URL. This only exists for older app builds that cut a URL down to the file name. New code should load the full URL instead. |
+  | anything else | Very old files from the server's disk |
 
   ## Response
-  Returns the raw file binary with the correct `Content-Type` header inferred from the file extension.
+  The raw file with its `Content-Type`, or a **302** redirect (HTTP clients and image loaders follow it automatically).
 
   ## Errors
-  - **400** — no filename provided (hitting `/api/files/` without a filename)
-  - **404** — file not found on disk (deleted or wrong name)
+  - **400** — no filename (`/api/files/` with nothing after it)
+  - **404** — file not found (deleted, or wrong name)
 }

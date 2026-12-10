@@ -66,7 +66,7 @@ docs {
   | ccDepts             | no       | Comma-separated departments to CC (view & chat only)                |
   | ccEmpIds            | no       | Comma-separated emp IDs to CC                                       |
   | ccPersonNames       | no       | Comma-separated names matching ccEmpIds                             |
-  | files               | no       | Up to 10 attachments (total max 20 MB) — repeat field for multiple  |
+  | files               | no       | Up to 10 attachments (max `MAX_FILE_SIZE_MB` each, default 10 MB) — repeat field for multiple. Stored in the DigitalOcean Spaces bucket; the response `fileUrls` are full public URLs (load as-is). Allowed types + mobile Content-Type rules: see **Send File Attachment** |
 
   > `dept` is set automatically from the logged-in user's profile — never send it.
   > If `assignedPersonEmpId` is omitted, the request goes to the full dept.

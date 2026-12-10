@@ -1,0 +1,34 @@
+meta {
+  name: Admin - Update Company
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/admin/companies/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "name": "AnD", "isActive": true }
+}
+
+docs {
+  # Admin - Update Company
+
+  Rename and/or activate / deactivate a company. Send only the fields to change.
+  - Renaming also updates `company_name` on every user of that company.
+  - `isActive: false` hides it from the dropdown; its users keep the company.
+
+  Requires: SuperUser / Admin / Management / HR DeptHOD
+
+  ## Errors
+  - **400** — empty name
+  - **404** — company not found
+  - **409** — another company already has that name
+}

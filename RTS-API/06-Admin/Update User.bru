@@ -25,7 +25,8 @@ body:json {
     "location": "Bangalore",
     "rmEmpId": "GN-01",
     "hodEmpId": "GN-1042",
-    "newEmpId": "EMP-123"
+    "newEmpId": "EMP-123",
+    "companyId": 2
   }
 }
 
@@ -71,9 +72,11 @@ docs {
   | location    | string | Office location                          |
   | rmEmpId     | string | Reporting manager's empId (or null)      |
   | hodEmpId    | string | HOD's empId (or null)                    |
+  | companyId   | number | Id from `GET /requests/companies`; `""`/null clears it. Leave out to keep the current company |
 
   ## Errors
-  - **400** — `newEmpId` already used by another user, `GN-01`/`GN-02` rename attempt, or RM/HOD ID not found
+  - **400** — `newEmpId`/email/phone already used by another user, `GN-01`/`GN-02` rename attempt,
+    RM/HOD ID not found, or unknown/inactive `companyId`. Field problems come back as `fieldErrors`
   - **403** — caller does not have admin-like access, or non-SuperUser/HR trying to change `newEmpId`
   - **404** — empId not found in database
 }

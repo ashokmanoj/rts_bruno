@@ -1,0 +1,27 @@
+meta {
+  name: Admin - Delete Company
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/admin/companies/4
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+
+docs {
+  # Admin - Delete Company
+
+  Deletes a company that has **no users**.
+  Requires: SuperUser / Admin / Management / HR DeptHOD
+
+  ## Errors
+  - **404** — company not found
+  - **409** — users still belong to it (deactivate it instead, or move them first)
+}

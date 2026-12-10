@@ -22,6 +22,9 @@ script:post-response {
 docs {
   # Delete Report
 
-  **Report history → Delete**. A completed one-time task left with no report is re-opened.
+  **Report history → Delete**. The task is re-opened when that report is what completed it:
+  - a completed **one-time** task left with no report;
+  - the **latest** report of a completed **periodic** task → open again, `dueDate` back to the
+    occurrence that report was for. Deleting an older report changes nothing else.
   Returns the task. The page then removes the Day Report entry (**Task Report - Delete Entry**).
 }

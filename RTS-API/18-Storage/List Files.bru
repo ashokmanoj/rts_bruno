@@ -1,0 +1,85 @@
+meta {
+  name: List Files
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/storage/files?from={{today}}&to={{today}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  from: {{today}}
+  to: {{today}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  bru.setVar("today", new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10));
+}
+
+script:post-response {
+  if (res.status === 200) {
+    console.log(`✅ ${res.body.count} file(s), ${(res.body.totalSize / 1024 / 1024).toFixed(2)} MB (${res.body.from} → ${res.body.to})`);
+    res.body.files.slice(0, 10).forEach(f => console.log(
+      `   ${f.uploadedAt}  ${f.name}  — ${f.usedIn.map(u => `${u.type} ${u.ref}`).join(", ") || "not used"}`));
+    if (res.body.files[0]) bru.setVar("storageFileKey", res.body.files[0].key);
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # List Files
+
+  `GET /api/storage/files?from=YYYY-MM-DD&to=YYYY-MM-DD` — **SuperUser only**.
+
+  Files uploaded to the bucket between `from` and `to` (both included, **India time** days), newest first.
+  This request sends **today** for both by default. Change the dates in the Params tab.
+
+  ## Query
+  | Param | Required | Format | Notes |
+  |---|---|---|---|
+  | from | yes | `YYYY-MM-DD` | First day |
+  | to   | yes | `YYYY-MM-DD` | Last day, same as or after `from`. The range can be at most 366 days. |
+
+  ## Response — 200
+  ```json
+  {
+    "from": "2026-12-10",
+    "to": "2026-12-10",
+    "truncated": false,
+    "count": 1,
+    "totalSize": 149690,
+    "files": [
+      {
+        "key": "uploads/2026-12/a3c7775d-18c7-467a-bdaf-8a404fcca3f7.jpeg",
+        "url": "https://tele-rts-files.blr1.cdn.digitaloceanspaces.com/uploads/2026-12/a3c7775d-18c7-467a-bdaf-8a404fcca3f7.jpeg",
+        "name": "WhatsApp Image 2026-12-10 at 10.37.20 AM.jpeg",
+        "size": 149690,
+        "uploadedAt": "2026-12-10T05:09:12.010Z",
+        "usedIn": [ { "type": "Chat", "ref": "#2251", "detail": "John" } ]
+      }
+    ]
+  }
+  ```
+  | Field | Meaning |
+  |---|---|
+  | `name` | Original file name (from the request / chat / report that uses it; the bucket file name if unused) |
+  | `size` | Bytes |
+  | `usedIn[]` | Where the file is attached. `type` is `Request`, `Chat`, `Close ticket` or `Day report`. `ref` is the request `#id` or the report date, and `detail` is the request purpose, chat author or employee name. An empty list means nothing uses the file. |
+  | `truncated` | `true` when more than 5000 files matched, and only the first 5000 are returned. Choose a shorter range to see the rest. |
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | Dates missing or not `YYYY-MM-DD` · `from` after `to` · range longer than 366 days |
+  | 401 | No / invalid token |
+  | 403 | Not a SuperUser |
+  | 503 | Bucket not configured on the server (`DO_SPACES_*` env vars missing) |
+}

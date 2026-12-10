@@ -1,0 +1,28 @@
+meta {
+  name: Admin - List All
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/admin/companies
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+
+docs {
+  # Admin - List All Companies
+
+  Returns every company (active and inactive) with how many users belong to each.
+  Requires: SuperUser / Admin / Management / HR DeptHOD
+
+  ## Response
+  ```json
+  [ { "id": 1, "name": "AnD", "isActive": true, "createdAt": "...", "userCount": 12 } ]
+  ```
+}

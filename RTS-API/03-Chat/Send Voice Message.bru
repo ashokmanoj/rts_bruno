@@ -20,22 +20,43 @@ body:multipart-form {
   file: @file()
 }
 
+script:post-response {
+  if (res.status === 201) console.log(`✅ Voice sent (${res.body.duration})\n   voiceUrl: ${res.body.voiceUrl}`);
+  else console.log("❌", res.status, res.body?.error);
+}
+
 docs {
   # Send Voice Message
 
-  Upload a voice recording as a chat message.
+  Upload a voice recording as a chat message. It is stored in the **DigitalOcean Spaces bucket**.
 
   ## How to use in Bruno
   1. Change the `file` field type from **Text** to **File**
-  2. Select a `.webm`, `.mp3`, `.wav`, or `.ogg` audio file
+  2. Select an `.mp3`, `.m4a`, `.wav` or `.ogg` audio file
 
-  ## Fields
+  ## Fields (`multipart/form-data`)
   | Field    | Required | Description                          |
   |----------|----------|--------------------------------------|
   | type     | yes      | Must be `"voice"`                    |
-  | file     | yes      | The audio file                       |
+  | file     | yes      | The audio file. The file name must end in `.mp3`, `.m4a`, `.wav` or `.ogg`. Other extensions are rejected with 400. |
   | duration | no       | Duration string like `"0:12"` or `"1:05"` |
 
-  Returns a `voiceUrl` for audio playback in the frontend.
-  Returns **403** if the ticket is closed.
+  Mobile: record as AAC (`.m4a`), which Android and iOS both play. Set the part's Content-Type, for example `audio/mp4`.
+
+  ## Response — 201
+  Same shape as **Send File Attachment**, with:
+  ```json
+  {
+    "type": "voice",
+    "voiceUrl": "https://tele-rts-files.blr1.cdn.digitaloceanspaces.com/uploads/2026-12/<uuid>.m4a",
+    "duration": "0:12",
+    "fileUrl": null
+  }
+  ```
+  **Play `voiceUrl` exactly as returned.** It's a public URL and needs no auth header.
+
+  ## Errors
+  - **400** — file type not allowed
+  - **403** — ticket is closed
+  - **413** — file too large
 }

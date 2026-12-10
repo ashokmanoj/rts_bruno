@@ -27,7 +27,7 @@ script:post-response {
   if (res.status === 200) {
     const t = res.body, log = t.logs[t.logs.length - 1];
     bru.setVar("todoLogId", log.id);
-    console.log(t.completed ? `✅ Completed ${t.code}` : `✅ Report saved — next due ${t.dueDate}`);
+    console.log(t.type === "periodic" ? `✅ Completed ${t.code} — in Attended Tasks, opens again on ${t.dueDate}` : `✅ Completed ${t.code}`);
     console.log(`   todoLogId = ${log.id} — send it to Day Report: PUT /daily-reports/me/task-entries/${log.id}`);
   } else console.log("❌", res.status, res.body?.error);
 }
@@ -44,9 +44,22 @@ docs {
   | `outcome` | **Required** (max 3000) |
   | `minutes` | Optional, 0–1440 |
 
-  - **Periodic** → stays open; the report is added to `logs`; `dueDate` moves to the next
-    occurrence **after today** (missed ones are skipped); reminder moves with it; steps reset; leaves Day Task.
-  - **Once** → `completed: true`. Completing it again → `409`.
+  - **Periodic** → `completed: true` for this occurrence (shown in **Attended Tasks**); the report
+    is added to `logs`; `dueDate` moves to the next occurrence **after today** (missed ones are
+    skipped); reminder moves with it; steps reset; leaves Day Task.
+    At **12 AM (IST) on that `dueDate`** the same task opens again (`completed: false`) — same id,
+    code and report history. The server does this whenever tasks are read; no job needed.
+    | repeat | Done on its due day, Thu 10 Dec 2026 → opens again at 12 AM on |
+    |---|---|
+    | daily | Fri 11 Dec |
+    | weekly on Thu | Thu 17 Dec |
+    | monthly on the 10th | 10 Jan |
+    | yearly on 10 Dec | 10 Dec 2027 |
+    Done **early** (before its due date) → it counts for that upcoming occurrence, so it opens on
+    the one after. Done **late** (overdue) → the missed dates are skipped; it opens on the next
+    date after today.
+  - **Once** → `completed: true` until re-opened.
+  - Completing a task that is already completed → `409`.
 
   The web page then adds the report to the **Day Report** with
   **16-Daily-Report / Task Report - Add Entry** (`:logId` = the new log's id). Sets `{{todoLogId}}`.

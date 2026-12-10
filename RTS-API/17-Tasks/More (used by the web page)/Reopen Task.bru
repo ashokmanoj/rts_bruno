@@ -26,6 +26,7 @@ script:post-response {
 docs {
   # Reopen Task
 
-  Un-tick a completed one-time task: `completed: false` and its **last report is removed**.
-  Returns the task.
+  Un-tick a completed task (in **Attended Tasks**): `completed: false` and its **last report is removed**.
+  A periodic task is due again on the occurrence that report was for (e.g. today), not the next one.
+  The task must be completed → otherwise `409`. Returns the task.
 }

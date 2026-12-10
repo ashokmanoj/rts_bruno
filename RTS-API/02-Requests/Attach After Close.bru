@@ -53,7 +53,9 @@ docs {
   `PATCH /api/requests/:id/attach-after-close`
 
   ## Request Body
-  `multipart/form-data` — field name: `files` (supports multiple, max 10)
+  `multipart/form-data` — field name: `files` (supports multiple, max 10).
+  Files are stored in the DigitalOcean Spaces bucket; the chat messages created carry full public
+  `fileUrl`s (load as-is). Allowed types + mobile Content-Type rules: see **Send File Attachment**.
 
   ## What it does
   1. Uploads each file to storage

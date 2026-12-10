@@ -15,7 +15,7 @@ auth:bearer {
 }
 
 vars:pre-request {
-  requestId: 2251
+  requestId: 4863
 }
 
 script:post-response {
@@ -70,8 +70,8 @@ docs {
   | `purpose`          | Title / purpose                                                             |
   | `description`      | Detailed description                                                        |
   | `seen`             | `true` if the calling user has opened this request                          |
-  | `fileUrl`          | First attachment URL (null if none)                                         |
-  | `fileUrls`         | Array of all attachment URLs                                                |
+  | `fileUrl`          | First attachment URL (null if none) — full public URL, load as-is           |
+  | `fileUrls`         | Array of all attachment URLs — load each as-is (see **Get File Attachment**) |
   | `assignedDept`     | Primary assigned department                                                 |
   | `assignedDepts`    | Comma-separated all assigned departments                                    |
   | `assignedStatus`   | `Open` / `Checking` / `Pending Acknowledgement` / `DD/MM/YYYY (Closed)` / `Rejected (Closed)` / `Cancelled (Closed)` |
@@ -87,7 +87,7 @@ docs {
   | `closeRequest`     | "Request to Close" state, or null if never asked — see below                |
   | `closeRequestHolder` | Open tickets: who a new close request would go to now `{ stage, roles, dept, empId, label }` (null when closed) |
   | `closeRequestRaisers` | Open tickets: approvers who passed it on and may also raise a close request (requestor's RM once RM approved, HOD once HOD approved), same shape as the holder. `[]` when closed |
-
+  
   ## `closeRequest` object
   | Field          | Description                                                               |
   |----------------|---------------------------------------------------------------------------|
@@ -100,10 +100,10 @@ docs {
   | `actionAt`     | When it was accepted / rejected                                           |
   | `rejectReason` | Holder's reason when rejected                                             |
   | `holder`       | Only while `"Pending"`: who must accept / reject now `{ stage, roles, dept, empId, label }` |
-
+  
   A user matches a holder / raiser entry when `role` is in `roles`, and `dept` / `empId` match when they are set.
   Close-request pushes use `type: "close_request"` with the same `requestId` / `url` deep link fields.
-
+  
   ## Error responses
   | Status | Reason                              |
   |--------|-------------------------------------|

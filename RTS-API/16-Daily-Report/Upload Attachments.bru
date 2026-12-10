@@ -43,8 +43,18 @@ docs {
   - Today only, and the report must be a Draft (a Submitted report: withdraw it first).
   - No report yet → a Draft is created to hold the files.
 
+  - Files are stored in the **DigitalOcean Spaces bucket**. Allowed types and the mobile Content-Type
+    rules are the same as in **Send File Attachment**.
+
   ## Response
-  `{ "attachments": [ { "url": "/api/files/<uuid>", "name": "screenshot.png" } ] }` — the full list.
+  The full list of attachments:
+  ```json
+  { "attachments": [
+    { "url": "https://tele-rts-files.blr1.cdn.digitaloceanspaces.com/uploads/2026-12/<uuid>.png", "name": "screenshot.png" }
+  ] }
+  ```
+  Load `url` exactly as returned. It's public, so don't add `baseUrl` or an auth header. Reports from before
+  9 Dec 2026 can still have `/api/files/<uuid>` URLs (see **Get File Attachment**).
   The index of each file in this list is used by **Remove Attachment**.
 
   ## Errors

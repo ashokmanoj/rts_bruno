@@ -65,7 +65,26 @@ docs {
       "status": "Approved",
       "purpose": "New Laptop Request",
       "time": "11:15 am"
+    },
+    {
+      "id": 3,
+      "author": "Santhosh S M",
+      "role": "Requestor",
+      "type": "file",
+      "text": "",
+      "fileUrl": "https://tele-rts-files.blr1.cdn.digitaloceanspaces.com/uploads/2026-12/1f97eeb2-6722-4c59-870a-b70934437a96.png",
+      "fileName": "photo.png",
+      "isImage": true,
+      "voiceUrl": null,
+      "time": "11:20 am"
     }
   ]
   ```
+
+  ## Attachments (`fileUrl`, `voiceUrl`)
+  - `isImage: true` → show `fileUrl` as an image. Otherwise show `fileName` as a file to open or download.
+  - `type: "voice"` → play `voiceUrl`.
+  - **Load the URL exactly as returned.** Files uploaded from 9 Dec 2026 are public DigitalOcean Spaces
+    URLs, and older ones are `/api/files/<uuid>` URLs. Don't cut out the file name, add `baseUrl`, or send
+    an auth header. See **Get File Attachment** for the one rewrite old URLs need.
 }

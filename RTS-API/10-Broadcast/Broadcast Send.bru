@@ -62,7 +62,7 @@ docs {
   | `targetDepts`     | no       | Repeat for each dept to target e.g. `targetDepts=HR&targetDepts=Software` |
   | `targetLocations` | no       | Repeat for each location e.g. `targetLocations=Bangalore`            |
   | `targetEmpIds`    | no       | Repeat for specific emp IDs e.g. `targetEmpIds=AC-1053`              |
-  | `files`           | no       | Up to 10 file attachments (max 20 MB total) — repeat for multiple    |
+  | `files`           | no       | Up to 10 file attachments (max `MAX_FILE_SIZE_MB` each, default 10 MB) — repeat for multiple. Stored in the DigitalOcean Spaces bucket; `fileUrls` are full public URLs (load as-is). Allowed types: see **Send File Attachment** |
 
   > When `sendToAll=true`, all other target filters are ignored.
   > When `sendToAll=false`, at least one of targetDepts / targetLocations / targetEmpIds must be provided.

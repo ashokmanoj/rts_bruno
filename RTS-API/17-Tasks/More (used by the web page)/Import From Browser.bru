@@ -71,9 +71,17 @@ docs {
 
   One-time copy of what a browser saved before the backend existed (localStorage
   `rts_todo_v1_<empId>`) — the web page sends it automatically the first time it loads
-  My Tasks, then keeps the browser copy as `rts_todo_backup_v1_<empId>`.
+  My Tasks in that browser.
 
-  Body: `{ lists, tasks, prefs }` in the same shapes as **Get Tasks**.
+  What the web page does with the browser copy:
+  - **Imported** (or nothing worth copying: only the old demo tasks, or unreadable) → the
+    browser copy is **deleted**. No backup is kept; the tasks are in the database.
+  - **Server not reachable / error** → the browser copy is kept and sent again on the next visit.
+  - Backups an earlier version kept (`rts_todo_backup_v1_<empId>`, any user on that browser)
+    are deleted each time My Tasks loads.
+
+  Body: `{ lists, tasks, prefs }` in the same shapes as **Get Tasks**. The old demo tasks
+  ("Welcome to My Tasks 👋…", etc.) are left out by the web page before sending.
 
   - **Merges** — heads / tasks / reports already on the server (same id) are skipped, so
     sending it again (or from a second device) never duplicates anything.

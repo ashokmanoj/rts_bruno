@@ -1,0 +1,53 @@
+meta {
+  name: Delete File
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/storage/files?key={{storageFileKey}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  key: {{storageFileKey}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) console.log("✅ Deleted", res.body.key); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Delete File
+
+  `DELETE /api/storage/files?key=uploads/YYYY-MM/<uuid>.<ext>` — **SuperUser only**.
+
+  ⚠️ Permanently deletes **one** file from the bucket, and there is no undo. Run **List Files** first: it puts the
+  newest file's key in {{storageFileKey}}, so check that it's the file you mean before you send this.
+
+  Only the file is deleted. Requests, chat messages or Day Reports that use it (see `usedIn` in
+  **List Files**) keep their link, but it no longer opens.
+
+  ## Query
+  | Param | Required | Notes |
+  |---|---|---|
+  | key | yes | The `key` from **List Files**, e.g. `uploads/2026-12/a3c7775d-18c7-467a-bdaf-8a404fcca3f7.jpeg` (URL-encode it) |
+
+  ## Response — 200
+  ```json
+  { "deleted": true, "key": "uploads/2026-12/a3c7775d-18c7-467a-bdaf-8a404fcca3f7.jpeg" }
+  ```
+  The server log records who deleted it.
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `Invalid file key.` (not of the form `uploads/YYYY-MM/<name>`) |
+  | 401 / 403 | No token / not a SuperUser |
+  | 503 | Bucket not configured on the server |
+}

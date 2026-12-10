@@ -59,6 +59,7 @@ docs {
   | `dueDate`       | No       | ISO date string                                          |
   | `assignedPersonEmpId` | No | empId of the person to assign                          |
   | `assignedPersonName`  | No | Display name of assigned person                        |
+  | `files`         | No       | Up to 10 attachments — same rules as **Create Request** (stored in the DigitalOcean Spaces bucket; `fileUrls` are full public URLs) |
   
   ## Root resolution (backend)
   If `threadParentId` points to a child request (not the root):

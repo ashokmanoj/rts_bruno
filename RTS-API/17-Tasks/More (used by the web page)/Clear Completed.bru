@@ -21,5 +21,6 @@ script:post-response {
 docs {
   # Clear Completed
 
-  Deletes all completed tasks — add `?listId=<head id>` for one head only. `{ "deleted": 4 }`
+  Deletes all completed **one-time** tasks — add `?listId=<head id>` for one head only. `{ "deleted": 4 }`
+  Periodic tasks in Attended Tasks are kept (they open again on their next due date).
 }

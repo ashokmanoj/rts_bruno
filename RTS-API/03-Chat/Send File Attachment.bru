@@ -20,26 +20,79 @@ body:multipart-form {
   file: @file()
 }
 
+script:post-response {
+  if (res.status === 201) {
+    console.log(`✅ Sent ${res.body.isImage ? "image" : "file"} "${res.body.fileName}"`);
+    console.log(`   fileUrl: ${res.body.fileUrl}`);
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
 docs {
   # Send File Attachment
 
-  Upload a file as a chat message.
+  Upload a file as a chat message. The server stores it in the **DigitalOcean Spaces bucket** and
+  returns its public URL in `fileUrl`.
 
   ## How to use in Bruno
   1. In the multipart form editor, find the `file` field
   2. Change its type from **Text** to **File**
   3. Click the file icon and select your file
 
-  ## Fields
-  | Field | Required | Description                                      |
-  |-------|----------|--------------------------------------------------|
-  | type  | yes      | Must be `"file"`                                 |
-  | file  | yes      | The file to upload (max 10 MB)                   |
-  | text  | no       | Optional caption shown below the file/image      |
+  ## Fields (`multipart/form-data`)
+  | Field   | Required | Description                                      |
+  |---------|----------|--------------------------------------------------|
+  | type    | yes      | Must be `"file"`                                 |
+  | file    | yes      | The file to upload (max `MAX_FILE_SIZE_MB`, default 10 MB) — **one file per message** |
+  | text    | no       | Optional caption shown below the file/image      |
+  | replyTo | no       | JSON string of the message being replied to      |
 
-  ## Supported formats
-  Images (jpg, png, gif, webp), PDFs, Word docs, Excel files, ZIPs, etc.
-  If the file is an image, `isImage: true` is returned and the frontend renders a preview.
+  ## Mobile apps — send these correctly
+  - **File name with the right extension.** The server checks the extension of the multipart file name
+    (for example `photo.jpg`), so a name without one is rejected.
+  - **Content-Type of the file part.** Set it to the real type (for example `image/jpeg`). The server sets
+    `isImage: true` only when it starts with `image/`. Many HTTP libraries default to
+    `application/octet-stream`. The image is then saved as a plain file and shows as a document, not a picture.
+  - **iPhone photos (HEIC/HEIF) are not accepted.** Convert them to JPEG before uploading.
 
-  Returns **403** if the ticket is closed.
+  ## Allowed file types
+  | Kind | Extensions |
+  |---|---|
+  | Images | jpg, jpeg, png, gif, webp, bmp, svg |
+  | Documents | pdf, doc, docx |
+  | Spreadsheets | xls, xlsx, csv |
+  | Archives | zip, rar, 7z, tar, gz, jar |
+  | Audio | mp3, wav, m4a, ogg |
+  | Video | mp4, mov, avi, mkv |
+
+  ## Response — 201
+  ```json
+  {
+    "id": 2210,
+    "requestId": 232,
+    "authorId": "AC-1001",
+    "author": "John",
+    "role": "Requestor",
+    "type": "file",
+    "text": "Please see the attached document for reference.",
+    "fileUrl": "https://tele-rts-files.blr1.cdn.digitaloceanspaces.com/uploads/2026-12/1f97eeb2-6722-4c59-870a-b70934437a96.png",
+    "fileName": "photo.png",
+    "isImage": true,
+    "voiceUrl": null,
+    "date": "10/12/2026",
+    "time": "10:37 am",
+    "replyTo": null,
+    "tickStatus": "sent"
+  }
+  ```
+  **Show the file by loading `fileUrl` exactly as returned.** It's a public URL and needs no auth header.
+  Don't cut out the file name or add `baseUrl` (see **Get File Attachment**).
+
+  ## Errors
+  | Status | When |
+  |---|---|
+  | 400 | `Invalid file type. …` (extension not in the list above) |
+  | 403 | Ticket is closed |
+  | 413 | `File too large. Max size is 10 MB.` |
 }

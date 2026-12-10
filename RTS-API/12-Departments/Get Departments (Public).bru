@@ -16,8 +16,23 @@ auth:bearer {
 docs {
   # Get Departments (Public)
 
-  Returns all active departments from the departments table, sorted alphabetically.
+  Returns the active departments from the departments table, sorted alphabetically.
   Used to populate department dropdowns in the frontend.
+
+  ## Company-only departments
+  Some departments are shown only to users of one company (rts_backend/src/constants/companyDepts.js):
+
+  | Department | Shown only to |
+  |---|---|
+  | Accounts-C | Chargetron users |
+
+  By default the logged-in user's company decides. Users with no company never see them.
+
+  ## Query (optional, user admins only — SuperUser / Admin / Management / HR DeptHOD)
+  Used by the Add / Edit User and Role forms to get the list for the user being edited.
+  Ignored for everyone else.
+  - `companyId` — list for a user of this company (`""` = no company)
+  - `empId` — list for this user's company
 
   ## Response
   ```json

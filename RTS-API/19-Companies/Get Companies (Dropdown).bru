@@ -1,0 +1,30 @@
+meta {
+  name: Get Companies (Dropdown)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/requests/companies
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  # Get Companies (Dropdown)
+
+  Returns all **active** companies (id + name) for the Company dropdown in the Add / Edit User form.
+  Any logged-in user.
+
+  Send the chosen `id` as `companyId` to `POST /admin/create-user` or `PATCH /admin/update-user/:empId`.
+  The server stores both `users.company_id` and a copy of the name in `users.company_name`.
+
+  ## Response
+  ```json
+  { "companies": [ { "id": 1, "name": "AnD" }, { "id": 2, "name": "Gumbi" }, { "id": 3, "name": "Char" } ] }
+  ```
+}

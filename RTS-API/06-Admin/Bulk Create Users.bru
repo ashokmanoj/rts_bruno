@@ -28,7 +28,8 @@ body:json {
         "location": "Bangalore",
         "password": "Test@123",
         "rmEmpId": "AC-1228",
-        "hodEmpId": "AC-1228"
+        "hodEmpId": "AC-1228",
+        "company": "AnD"
       },
       {
         "empId": "AI-2355",
@@ -91,12 +92,14 @@ docs {
   | location    | no       | —          | Office location                 |
   | rmEmpId     | no       | —          | Reporting Manager empId         |
   | hodEmpId    | no       | —          | HOD empId                       |
+  | company     | no       | —          | Company **name** (case ignored), e.g. `AnD` — must be an active company. Or send `companyId` instead |
 
   ## Response
   ```json
   {
     "created": [{ "empId": "AI-001", "name": "John Doe" }],
-    "failed":  [{ "empId": "AI-002", "name": "Jane", "reason": "User with this Employee ID or Email already exists." }]
+    "failed":  [{ "empId": "AI-002", "name": "Jane", "reason": "Email already exists (Jane Doe)." },
+                { "empId": "AI-003", "name": "Ravi", "reason": "Company \"XYZ\" not found." }]
   }
   ```
 
