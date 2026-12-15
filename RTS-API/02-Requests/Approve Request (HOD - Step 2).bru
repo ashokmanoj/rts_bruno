@@ -37,6 +37,13 @@ docs {
   **Login as a HOD** before calling this endpoint.
   Sets `hod_status` on the request and auto-logs an approval card in chat.
 
+  ## Approve & Assign Internal (optional body fields)
+  Add `assignedPersonEmpId` + `assignedPersonName` (comma-separated, same order) to the body.
+  | HOD / RM is from…                                   | Effect                                                                 |
+  |-----------------------------------------------------|------------------------------------------------------------------------|
+  | the **assigned** dept (incl. own-dept tickets)      | Replaces `assignedPersonEmpId` / `assignedPersonName` (named assignees) |
+  | the **requestor's** dept, ticket assigned elsewhere | Appended to `ccEmpIds` / `ccPersonNames` — CC, view & chat only; the assigned dept's assignee is kept |
+
   ## Test HOD accounts
   | Email                           | Password       | Dept                    |
   |---------------------------------|----------------|-------------------------|

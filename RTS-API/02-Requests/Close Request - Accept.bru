@@ -44,9 +44,12 @@ docs {
   ## What happens
   - `closeRequest.status` → `"Accepted"`; the ticket is closed and counted as **resolved**
     (`acknowledgement: "Resolved"`) — no acknowledgement step, the requestor asked for it.
-  - A close record is saved with the reason, who accepted it and the comment.
+  - A close record (`closeData.description`) is saved with the reason, who raised / accepted it
+    (role + dept only, e.g. `Accepted by: HR - DeptHOD`) and the comment.
   - Recurring ticket → the next cycle date is set (it re-opens then).
-  - System chat message `Close Accepted`; the requestor (and whoever raised it) get a push.
+  - System chat message (`status: "Close Accepted"`), role + dept only, no names:
+    `✅ Close request accepted by HR - DeptHOD — ticket closed.[ 🔁 recurring note][\nComment: …]`
+  - The requestor (and whoever raised it) get a push.
   - If two holders decide at the same moment, only the first one counts.
 
   ## Response

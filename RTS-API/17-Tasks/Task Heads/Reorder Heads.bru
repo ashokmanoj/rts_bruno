@@ -1,0 +1,40 @@
+meta {
+  name: Reorder Heads
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/tasks/heads/order
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "ids": [
+      "{{todoHeadId}}",
+      "tasks"
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 200) console.log("✅ Head order saved"); else console.log("❌", res.status, res.body?.error);
+}
+
+docs {
+  # Reorder Heads
+
+  The sidebar's drag and drop: `{ "ids": [ … ] }` lists task head ids in their new order
+  (position = index; `"tasks"` is the default head, General). `GET /tasks` returns the heads
+  in this order.
+
+  - Ids that are not yours are ignored. Heads you leave out keep their old position number.
+  - `400` when `ids` is not a list of head ids (letters, digits, `-`, `_`; at most 500).
+  - `{ "success": true }`
+}

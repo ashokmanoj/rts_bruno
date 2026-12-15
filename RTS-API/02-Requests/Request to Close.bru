@@ -54,12 +54,16 @@ docs {
 
   ## What happens
   - `closeRequest.status` becomes `"Pending"`.
-  - A system chat message `Close Requested` is added to the ticket.
+  - A system chat message (`type: "system"`, `status: "Close Requested"`) is added to the ticket.
+    The text shows **role + dept only, no names**:
+    - requestor: `📝 Requestor (Software) requested to close this ticket — sent to <holder>.\nReason: …`
+    - approver: `📝 Software - RM requested to close this ticket — sent to HOD — Software.\nReason: …`
   - The holder(s) get a push; when an approver raised it, the requestor is told too.
   - The ticket shows as unread for everyone except the person who asked.
 
   ## Response
-  The full ticket (same shape as **Get Request by ID**), including:
+  The full ticket (same shape as **Get Request by ID**). `by` / `actionBy` keep the full
+  `"Name (Dept - Role)"` for the record; the web app displays only the `Dept - Role` part. Example:
   ```json
   "closeRequest": {
     "status": "Pending",

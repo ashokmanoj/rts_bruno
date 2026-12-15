@@ -83,7 +83,7 @@ docs {
   | `canRequestorModify` | `true` only for the owner while Edit / Cancel are still allowed — use it to enable/disable those buttons |
   | `isDirectAssign`   | `true` when requestor explicitly picked a person in Add Request; only that person + admins see it |
   | `chatMessages`     | Array of chat/approval/system messages                                      |
-  | `closeData`        | Resolution note + file (null if not yet closed)                             |
+  | `closeData`        | Resolution note + file (null if not yet closed). Closed via an accepted close request → the note names role + dept only, e.g. `Closed on the request of Software - RM.\nReason: …\nAccepted by: HR - DeptHOD` |
   | `closeRequest`     | "Request to Close" state, or null if never asked — see below                |
   | `closeRequestHolder` | Open tickets: who a new close request would go to now `{ stage, roles, dept, empId, label }` (null when closed) |
   | `closeRequestRaisers` | Open tickets: approvers who passed it on and may also raise a close request (requestor's RM once RM approved, HOD once HOD approved), same shape as the holder. `[]` when closed |
@@ -103,6 +103,19 @@ docs {
   
   A user matches a holder / raiser entry when `role` is in `roles`, and `dept` / `empId` match when they are set.
   Close-request pushes use `type: "close_request"` with the same `requestId` / `url` deep link fields.
+
+  **Keep the open ticket fresh:** list rows can be older than the ticket. The web app calls this endpoint
+  when a ticket is opened and again whenever the chat poll brings a new message, so buttons such as
+  "Request to Close" hide as soon as someone else raises one. Mobile clients should do the same.
+  Close-request text (`by`, `actionBy`) is stored as `"Name (Dept - Role)"`; show only `Dept - Role`.
+
+  **No names in close-request UI.** Show role + dept only everywhere the close request appears:
+  - the requestor as `Requestor (<dept>)` (e.g. popup: "… and the Requestor (Software) is notified")
+  - approvers / holders as `Dept - Role`, taken from the `(…)` part of `by` / `actionBy`
+  - `closeData.description` of older close-request closures (before 15/12/2026) still contains
+    `Closed on the request of Name (Dept - Role).` / `Accepted by: Name (Dept - Role)` — when
+    `closeRequest.status === "Accepted"`, the web app shows those two lines as `Dept - Role` only
+    (regex: `^(Closed on the request of |Accepted by: )[^\n(]*\(([^()\n]*)\)` → `$1$2`, multiline).
   
   ## Error responses
   | Status | Reason                              |

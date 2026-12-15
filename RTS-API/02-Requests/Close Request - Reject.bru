@@ -43,7 +43,9 @@ docs {
 
   ## What happens
   - `closeRequest.status` → `"Rejected"`, `closeRequest.rejectReason` = the comment.
-  - System chat message `Close Rejected`; whoever raised it (and the requestor) get a push.
+  - System chat message (`status: "Close Rejected"`), role + dept only, no names:
+    `❌ Close request rejected by HR - HOD. The ticket stays open.\nReason: …`
+  - Whoever raised it (and the requestor) get a push.
 
   ## Errors
   Same as **Close Request - Accept**, plus:
