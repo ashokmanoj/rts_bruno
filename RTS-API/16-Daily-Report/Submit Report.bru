@@ -56,8 +56,9 @@ docs {
   # Submit Report
 
   Saves and submits **today's** report (`"action": "submit"`). It is shared with the employee's
-  HOD straight away (view only — there is no approve / return step). **No notification is sent** —
-  Day Report notifications are turned off (`DAILY_REPORT_NOTIFICATIONS=true` turns the HOD push back on). Sets `{{dailyReportId}}`. `mode` can be left out (always `"half"`).
+  HOD and RM straight away (view only — there is no approve / return step). **The HOD is not notified** —
+  that push is off (`DAILY_REPORT_NOTIFICATIONS=true` turns it back on). Submitting before 6 PM also means
+  the employee gets no 6 PM reminder that day. Sets `{{dailyReportId}}`. `mode` can be left out (always `"half"`).
 
   ## Mandatory to submit
   - At least one `FIRST_HALF` task **and** at least one `SECOND_HALF` task. Task reports from

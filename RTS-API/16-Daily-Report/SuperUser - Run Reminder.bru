@@ -22,7 +22,7 @@ body:json {
 
 script:post-response {
   if (res.status === 200) {
-    console.log(`✅ ${res.body.count} user(s) ${res.body.sent ? "got" : "would get"} the reminder${res.body.notificationsEnabled ? "" : " — notifications are OFF, nothing was sent"}`);
+    console.log(`✅ ${res.body.count} user(s) ${res.body.sent ? "got" : "would get"} the reminder${res.body.reminderEnabled ? "" : " — the reminder is PAUSED (DAILY_REPORT_REMINDER=false), nothing can be sent"}`);
     (res.body.rows || []).slice(0, 20).forEach(r => console.log("  ", JSON.stringify(r)));
   } else if (res.status === 403) {
     console.log("❌ SuperUser only");
@@ -32,29 +32,47 @@ script:post-response {
 }
 
 tests {
-  test("nothing is sent while notifications are off", function () {
+  test("preview: lists who would be reminded, sends nothing", function () {
     expect(res.status).to.equal(200);
-    if (!res.body.notificationsEnabled) expect(res.body.sent).to.equal(false);
+    expect(res.body.rows).to.be.an("array");
+    expect(res.body.sent).to.equal(false);
   });
 }
 
 docs {
   # SuperUser - Run Reminder
 
-  Runs the evening "submit your daily report" reminder job by hand.
+  Runs the 6 PM "submit your day report" reminder job by hand.
+
+  The job runs by itself at **6:00 PM IST**, Monday to Saturday, and skips non-working days
+  (Sundays, 2nd / 4th Saturdays, holidays). It is **on by default**; `DAILY_REPORT_REMINDER=false`
+  in the backend `.env` pauses it (restart the backend after changing it).
 
   - `"dryRun": true` (default) — only lists who **would** be reminded, sends nothing.
-  - `"dryRun": false` — actually sends the push notifications, **only if Day Report
-    notifications are turned on** (`DAILY_REPORT_NOTIFICATIONS=true`).
+  - `"dryRun": false` — ⚠ **really sends** the push notifications (web push + mobile app),
+    unless the reminder is paused. Use it only when you mean to remind everyone now.
 
-  **Day Report notifications are currently OFF** by default: while they are off, this request
-  is always a preview (`sent: false`) — nothing is sent, even with `"dryRun": false`.
+  Mobile (FCM): Android channel `daily_report_channel`, action `daily_report_reminder`,
+  opens `/?tab=dailyreport`.
 
-  Reminded: active users who have used daily reports since the start date (27 Nov 2026) and
-  have not yet submitted today's report.
+  Reminded: active users who write day reports, have submitted at least one report in the last
+  30 days (never before the start date, 27 Nov 2026), and have not yet submitted today's report.
+  The text says whether today's report is still a draft. Users holding only HOD / Admin /
+  SuperUser / DeptHOD are never reminded.
 
   Requires: SuperUser (403 otherwise).
 
   ## Response
-  `{ "count": 12, "rows": [ ... ], "sent": false, "notificationsEnabled": false }`
+  ```json
+  {
+    "count": 2,
+    "rows": [ { "empId": "GC-1001", "name": "Esha Employee", "hasDraft": true } ],
+    "sent": false,
+    "reminderEnabled": true,
+    "notificationsEnabled": false
+  }
+  ```
+  - `reminderEnabled` — the 6 PM reminder is on (`DAILY_REPORT_REMINDER` is not `"false"`).
+  - `notificationsEnabled` — the separate HOD "report submitted" push (`DAILY_REPORT_NOTIFICATIONS=true`);
+    it does not affect the reminder.
 }

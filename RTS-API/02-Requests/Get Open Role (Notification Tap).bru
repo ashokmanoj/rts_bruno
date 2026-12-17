@@ -1,0 +1,96 @@
+meta {
+  name: Get Open Role (Notification Tap)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/requests/{{requestId}}/open-role
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+vars:pre-request {
+  requestId: 4863
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const r = res.body;
+    console.log(r.isCurrentRole ? "✅ Open in current role" : "🔁 Switch role first");
+    console.log("   Role:", r.role, "| Dept:", r.dept, "| Label:", r.label);
+    console.log("   Reason:", r.reason);
+  } else if (res.status === 404) {
+    console.log("❌ Request not found — check requestId");
+  } else if (res.status === 401) {
+    console.log("❌ Unauthorized — run Login first");
+  } else {
+    console.log("❌", res.body.error);
+  }
+}
+
+docs {
+  # Get Open Role (Notification Tap)
+
+  Which of the logged-in user's roles a ticket should be opened in. Call it when a
+  **single-ticket notification** is tapped (`/?openRequest=<id>` on web, `request_id` in the
+  FCM data on mobile) before opening the ticket.
+
+  A user logged in as **Requestor** may get a notification as **HOD / RM / DeptHOD**. Opening the
+  ticket in the wrong role either fails (403) or hides the Approve / Reject buttons. This
+  endpoint tells the app which role to switch to.
+
+  ## URL
+  `GET /api/requests/:id/open-role`
+
+  No ticket-access check on purpose: the current role may not see the ticket. The response
+  holds only the caller's own role, never ticket content.
+
+  ## Flow (web does this; mobile should do the same)
+  1. `GET /api/requests/:id/open-role`
+  2. `isCurrentRole === false` → `POST /api/auth/switch-role` with `{ role, dept }`; save the new token
+  3. `GET /api/requests/:id` with the (new) token → open the ticket
+  4. Show a short note, e.g. "Switched to HOD — Software to open ticket #4863"
+
+  If step 1 or 2 fails, still try step 3 in the current role.
+
+  ## How the role is picked (in order)
+  | `reason`   | Rule                                                                                   |
+  |------------|----------------------------------------------------------------------------------------|
+  | `pending`  | The ticket is waiting on this user's approval in that role (same rules as **Pending Approvals**). If several roles qualify, the current role wins, then HOD → RM → DeptHOD |
+  | `current`  | Already in an RM / HOD / DeptHOD role that can open it, so no switch                       |
+  | `approver` | Another RM / HOD / DeptHOD role that can open it, in the order HOD → RM → DeptHOD         |
+  | `current`  | The current (non-approver) role can open it, so no switch                                  |
+  | `other`    | Any other of the user's roles that can open it                                         |
+  | `none`     | No role can open it, so stay in the current role (opening it returns 403)                  |
+
+  - Decided when the notification is tapped, so an old notification still opens in the right role.
+  - Only active `user_roles` rows are offered (same check as switch-role).
+  - SuperUser / Admin / Management are never switched (`reason: "current"`).
+  - The ticket's own requestor is never switched (`reason: "current"`).
+  - Steps 2–5 first prefer roles whose ticket list (**Get All Requests**) shows the ticket, so the HOD of the ticket's own dept is picked over an HOD role in an unrelated dept.
+  - "Can open" is the same access check as **Get Request by ID** (no 403 after the switch).
+
+  ## Response
+  ```json
+  {
+    "ticketId": 4863,
+    "role": "HOD",
+    "dept": "Software",
+    "label": "HOD — Software",
+    "isCurrentRole": false,
+    "reason": "pending"
+  }
+  ```
+
+  ## Error responses
+  | Status | Reason                  |
+  |--------|-------------------------|
+  | 400    | Invalid request id      |
+  | 404    | Request not found       |
+  | 401    | Not authenticated       |
+}

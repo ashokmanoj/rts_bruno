@@ -50,7 +50,9 @@ docs {
   ```
   /?openRequest=<id>
   ```
-  The frontend reads `openRequest` from the URL, calls this endpoint, and opens the details modal directly.
+  The frontend reads `openRequest` from the URL, first calls **Get Open Role (Notification Tap)**
+  (`GET /api/requests/:id/open-role`) and switches to HOD / RM / DeptHOD if needed, then calls this
+  endpoint and opens the details modal directly.
   The mobile app should read the `requestId` or `deepLink` field from the FCM data payload and navigate accordingly.
   
   ## FCM data payload fields (for mobile deep link)
