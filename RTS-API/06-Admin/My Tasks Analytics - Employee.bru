@@ -1,0 +1,42 @@
+meta {
+  name: My Tasks Analytics - Employee
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/admin/task-analytics/people/{{analyticsEmpId}}?from=2026-11-20&to=2026-12-19
+  body: none
+  auth: bearer
+}
+
+params:query {
+  from: 2026-11-20
+  to: 2026-12-19
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    console.log(`✅ ${res.body.user.name} (${res.body.user.empId}) · ${res.body.reports.length} task reports · ${res.body.openCount} open · ${res.body.heads.length} heads`);
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # My Tasks Analytics — one employee (Admin only)
+
+  The drawer that opens when an Admin clicks an employee. Run **My Tasks Analytics** first — it sets `analyticsEmpId`.
+
+  - `user` — name, department, designation, active account
+  - `heads` — task heads with `open` / `done` / `total` counts
+  - `open` — open tasks, overdue first (up to 200; `openCount` = all)
+  - `reports` — task reports in the range, newest first (up to 300): task, head, date, session, minutes,
+    `timing` (`onTime` / `late` / `none`), what was done and the outcome
+
+  `400` bad employee ID · `403` not Admin · `404` no such employee.
+}

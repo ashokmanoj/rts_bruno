@@ -1,0 +1,61 @@
+meta {
+  name: My Tasks Analytics
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/admin/task-analytics?from=2026-11-20&to=2026-12-19
+  body: none
+  auth: bearer
+}
+
+params:query {
+  from: 2026-11-20
+  to: 2026-12-19
+  ~dept: Software
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const s = res.body.summary, r = res.body.range;
+    console.log(`✅ ${r.from} → ${r.to} (${r.days} days)${res.body.dept ? " · " + res.body.dept : ""}`);
+    console.log(`   Adoption ${s.adoption}% (${s.using}/${s.eligible}) · active ${s.active} · reports ${s.reports} · ${Math.round(s.minutes / 60)}h logged`);
+    console.log(`   On time ${s.onTimeRate}% · open ${s.open} · overdue ${s.overdue} · created ${s.created}`);
+    console.log(`   Departments: ${res.body.deptRows.length} · employees: ${res.body.people.length}`);
+    if (res.body.people[0]) bru.setVar("analyticsEmpId", res.body.people[0].empId);
+  } else if (res.status === 403) {
+    console.log("❌ Access denied — Admin only");
+  } else {
+    console.log("❌", res.status, res.body?.error);
+  }
+}
+
+docs {
+  # My Tasks Analytics (Admin only)
+
+  Numbers behind the **My Tasks Analytics** tab — how employees use My Tasks. Read only.
+  `403` for every role except Admin (SuperUser also passes, like the other admin APIs).
+
+  | Query | |
+  |---|---|
+  | `from`, `to` | `YYYY-MM-DD` IST calendar days. Default: the last 30 days. Future days are cut to today; at most 366 days. |
+  | `dept` | optional — only employees of this department |
+
+  **Response**
+  - `range` — `{ from, to, days, today, prevFrom, prevTo }` (`prev*` = the same number of days just before, for the % change)
+  - `summary` — `eligible` (active Requestor / Intern users), `using` (eligible with tasks), `adoption` %, `active` (logged a task
+    report in the range), `reports`, `minutes`, `onTime` / `late` / `onTimeRate`, `open`, `overdue`, `dueToday`, `created`, …
+  - `previous` — `{ reports, minutes, active }` for the previous period
+  - `trend` — `{ weekly, points: [{ key, reports, minutes, created, users }] }` (per day up to 62 days, else per week from Monday)
+  - `weekday`, `timing`, `sessions`, `repeats`, `priorities` — chart data
+  - `deptRows` — one row per department · `depts` — department list for the filter
+  - `people` — one row per employee (eligible, or has tasks): heads, tasks, open, overdue, reports, minutes, onTimeRate, activeDays, lastReportAt
+
+  **Definitions:** a periodic task in Attended Tasks counts as open again from its next due day (same as My Tasks).
+  *On time* = the report was done on or before the due date it was for; reports with no due date are left out of the rate.
+}
