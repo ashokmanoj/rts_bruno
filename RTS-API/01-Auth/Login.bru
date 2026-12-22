@@ -12,7 +12,7 @@ post {
 
 body:json {
   {
-    "email": "manojha346@gmail.com",
+    "email": "v.nithish@gmail.com",
     "password": "Test@123"
   }
 }
@@ -28,7 +28,7 @@ script:post-response {
     } else {
       bru.setEnvVar("token", res.body.token);
       console.log("✅ Token saved");
-      console.log("👤 Logged in as:", res.body.user.name, "| Role:", res.body.user.role, "| Dept:", res.body.user.dept, "| isActive:", res.body.user.isActive);
+      console.log("👤 Logged in as:", res.body.user.name, "| Role:", res.body.user.role, "| Dept:", res.body.user.dept, "| isActive:", res.body.user.isActive, "| Company:", res.body.user.company?.name ?? "—");
     }
   } else {
     console.log("❌ Login failed:", res.body.error);
@@ -40,7 +40,22 @@ docs {
   
   Returns a JWT token + user payload on success.
   Token is **auto-saved** to `{{token}}` env variable — no manual copy needed.
-  
+
+  ## Response (single role)
+  ```json
+  {
+    "token": "<jwt>",
+    "user": {
+      "userId": "…", "empId": "AC-1030", "name": "Nithish V",
+      "role": "DeptHOD", "dept": "Software", "location": "Bangalore",
+      "email": "v.nithish@gmail.com", "isActive": true,
+      "company": { "id": 3, "name": "Chargetron" }
+    }
+  }
+  ```
+  `company` is `null` when no company is set for the user. It is in the response only, not in
+  the JWT. Select Role, Switch Role and `GET /auth/me` return it too.
+
   ## Multi-role users
   If the user has multiple roles, the response is:
   ```json

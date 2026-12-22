@@ -44,6 +44,8 @@ docs {
   1. Call **Login** → get `tempToken` (auto-saved to `{{tempToken}}`)
   2. Call this request with the chosen `role` + `dept` from `availableRoles`
   3. Full JWT is returned and **auto-saved** to `{{token}}`
+
+  The `user` object includes `company`: `{ "id": 3, "name": "Chargetron" }`, or `null` if none is set.
   
   ## UI flow (2-step role selection)
   The login page now shows a **category first** (Requestor / Reporting Manager / HOD / Department HOD),

@@ -55,6 +55,7 @@ docs {
   
   ## Response
   Returns a new `token` + updated `user` object. New token is **auto-saved** to `{{token}}`.
+  `user.company` is `{ "id": 3, "name": "Chargetron" }`, or `null` if none is set.
   
   ## Errors
   - `403 Invalid role selection` — the chosen role/dept is not assigned to this user
