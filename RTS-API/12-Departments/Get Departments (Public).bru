@@ -19,20 +19,28 @@ docs {
   Returns the active departments from the departments table, sorted alphabetically.
   Used to populate department dropdowns in the frontend.
 
-  ## Company-only departments
-  Some departments are shown only to users of one company (rts_backend/src/constants/companyDepts.js):
+  ## Company rules (rts_backend/src/constants/companyDepts.js)
+  The logged-in user's company decides (read from the DB, not the token).
+
+  **Company-only departments** — hidden from users of any other company and from users with no company:
 
   | Department | Shown only to |
   |---|---|
   | Accounts-C | Chargetron users |
+  | Production | Chargetron users |
+  | Testing    | Chargetron users |
 
-  By default the logged-in user's company decides. Users with no company never see them.
+  **Add Request list** (`?for=request`, used for Assigned Dept + CC):
+  - Chargetron users → only `Accounts-C`, `Software`, `Production`, `Testing`, `RTS Help Desk`
+  - Everyone else → the normal list (without the company-only departments)
 
-  ## Query (optional, user admins only — SuperUser / Admin / Management / HR DeptHOD)
-  Used by the Add / Edit User and Role forms to get the list for the user being edited.
-  Ignored for everyone else.
-  - `companyId` — list for a user of this company (`""` = no company)
-  - `empId` — list for this user's company
+  ## Query
+  - `for=request` — the Add Request list above (anyone)
+
+  User admins only (SuperUser / Admin / Management / HR DeptHOD); ignored for everyone else:
+  - `scope=all` — every active department, company rules ignored (Add / Edit User and Role forms,
+    so HR can always pick Accounts-C)
+  - `empId` — list for this user's company instead of the caller's (SuperUser Edit Request)
 
   ## Response
   ```json
